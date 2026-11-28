@@ -5,6 +5,7 @@ import { createGame, dispatch } from "../src/game/engine.ts";
 import { byIndustrialGood, industrialGoods } from "../src/game/industry.ts";
 import { clergyWage, workingCapitalPerLevel } from "../src/game/industrial.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
+import { assignClerkHouseholds } from "../src/game/society.ts";
 import { borderScenario, scenario as world } from "../src/scenario/scenario.ts";
 
 const countryId = "country_01", stateId = "Yunnan";
@@ -72,6 +73,15 @@ test("新工具厂的周转金来自项目费用，实际采购后余额可对�
 
   assert.deepEqual(parseSave(map, { version: saveVersion, scenarioId: map.id, state: game }), game);
   assert.ok(Object.values(createGame(world).stateEconomies).some((local) => local.buildings.tools > 0));
+});
+
+test("文职全部转回专业岗位时，各人口群体的分配保留整数尾差", () => {
+  const state = start();
+  const site = state.societies[stateId];
+  const pops = [15, 7].map((people, index) => ({ ...site.pops[0], occupation: "文职" as const, people, culture: String(index) }));
+  const reassigned = assignClerkHouseholds({ ...site, pops }, 0);
+  assert.deepEqual(reassigned.pops.map(({ occupation, people }) => [occupation, people]),
+    [["文职", 0], ["文职", 0], ["工程师", 15], ["工程师", 7]]);
 });
 
 test("造纸和服务使用实际原料与共享技术劳动力，服务在本州成交", () => {

@@ -104,7 +104,7 @@ function moveOccupationPeople(pops: Pop[], from: Occupation, to: Occupation, peo
   for (const source of sources) {
     const { pop } = source;
     people += source.available;
-    const cumulative = Math.floor(total * (people / available));
+    const cumulative = total === available ? people : Number(BigInt(total) * BigInt(people) / BigInt(available));
     const leaving = cumulative - moved;
     if (leaving === 0) continue;
     const index = pops.findIndex((other) => other.occupation === to &&
