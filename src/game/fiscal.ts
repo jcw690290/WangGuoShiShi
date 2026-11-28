@@ -64,7 +64,9 @@ export function settleFiscal(input: BudgetInput): { treasury: number; fiscal: Fi
   // Versions before the credit system kept overdrafts as negative cash.
   const openingDebt = (fiscal?.debt ?? 0) + Math.max(0, -treasury) + advance;
   const openingCash = cash + advance + receipts;
-  const creditUse = creditLimit > 0 ? openingDebt / creditLimit : openingDebt > 0 ? 1 : 0;
+  // Falling tax receipts can put an existing balance above its credit limit.
+  // That balance attracts the full-utilisation rate and cannot support new borrowing.
+  const creditUse = openingDebt === 0 ? 0 : openingDebt >= creditLimit ? 1 : openingDebt / creditLimit;
   const annualRate = (0.06 + 0.1 * creditUse ** 2) * annualRateMultiplier[difficulty];
   const interestDue = (fiscal?.arrears ?? 0) + Math.round(openingDebt * annualRate * fractionOfYear);
   const laterBorrowing = Math.min(
