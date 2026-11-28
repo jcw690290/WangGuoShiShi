@@ -3,8 +3,9 @@ import { test } from "node:test";
 import { projectDeposit, projectEconomy } from "../src/game/economy.ts";
 import { createGame, dispatch } from "../src/game/engine.ts";
 import { byIndustrialGood, industrialGoods } from "../src/game/industry.ts";
-import { workingCapitalPerLevel } from "../src/game/industrial.ts";
+import { clergyWage, workingCapitalPerLevel } from "../src/game/industrial.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
+import { assignClerkHouseholds } from "../src/game/society.ts";
 import { borderScenario, scenario as world } from "../src/scenario/scenario.ts";
 
 const countryId = "country_01", stateId = "Yunnan";
@@ -74,6 +75,15 @@ test("新工具厂的周转金来自项目费用，实际采购后余额可对�
   assert.ok(Object.values(createGame(world).stateEconomies).some((local) => local.buildings.tools > 0));
 });
 
+test("文职全部转回专业岗位时，各人口群体的分配保留整数尾差", () => {
+  const state = start();
+  const site = state.societies[stateId];
+  const pops = [15, 7].map((people, index) => ({ ...site.pops[0], occupation: "文职" as const, people, culture: String(index) }));
+  const reassigned = assignClerkHouseholds({ ...site, pops }, 0);
+  assert.deepEqual(reassigned.pops.map(({ occupation, people }) => [occupation, people]),
+    [["文职", 0], ["文职", 0], ["工程师", 15], ["工程师", 7]]);
+});
+
 test("造纸和服务使用实际原料与共享技术劳动力，服务在本州成交", () => {
   const withServices: typeof borderScenario = {
     ...scenario,
@@ -90,7 +100,9 @@ test("造纸和服务使用实际原料与共享技术劳动力，服务在本�
   const local = report.states[stateId];
   assert.equal(local.industries.paper.output, 100);
   assert.equal(local.industries.services.output, 100);
-  assert.equal(local.industries.services.wages, 12_500);
+  assert.equal(local.clergyPayroll?.staff, 10);
+  assert.equal(local.clergyPayroll.wages, 10 * clergyWage);
+  assert.equal(local.industries.services.wages, 40 * 100 + 50 * 150 + local.clergyPayroll.wages);
   assert.equal(local.industrial?.skilledWages, 14_700 - 50 * 150);
   assert.deepEqual(local.industrial?.used, { ...byIndustrialGood(() => 0), wood: 60, iron: 30, coal: 15, tools: 10, paper: 2 });
   assert.equal(local.householdConsumption?.services, 100);
