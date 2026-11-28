@@ -64,3 +64,15 @@ test("财政随引擎周结并写入存档，预估与读档无副作用", () =>
   assert.equal(fiscal.week.creditLimit, game.lastEconomy!.countries[countryId].tax * 104);
   assert.deepEqual(parseSave(scenario, { version: saveVersion, scenarioId: scenario.id, state: game }), game);
 });
+
+test("税收骤降使欠款超过额度时按满额利率计息", () => {
+  const principal = 33_571_918;
+  const budget = settleFiscal({ ...normal, day: 7, treasury: -principal, tax: 1, receipts: 0, upkeep: 0 });
+  const { debt, arrears, week } = budget.fiscal;
+  assert.equal(week.creditLimit, 104);
+  assert.equal(week.annualRate, 0.16);
+  assert.equal(week.interestDue, Math.round(principal * 0.16 * period));
+  assert.equal(week.borrowed, 0);
+  assert.equal(debt, principal);
+  assert.equal(arrears, week.interestDue);
+});
