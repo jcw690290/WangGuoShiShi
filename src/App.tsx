@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { defaultMaxTickRate, DeveloperPanel } from "./DeveloperPanel.tsx";
 import { EndingsGallery, StartMenu, TutorialConstructionReview, TutorialGuide } from "./CampaignMenus.tsx";
+import { ModeSelection, RoleplayIntro } from "./NewGameMenu.tsx";
 import { DiplomacyPanel } from "./DiplomacyPanel.tsx";
 import { EconomyPanel } from "./EconomyPanel.tsx";
 import { PoliticsPanel } from "./PoliticsPanel.tsx";
@@ -49,7 +50,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
   const [opening] = useState(() => createGame(baseScenario));
   const [soloGame, setGame] = useState(opening),
     [selected, setSelected] = useState<string | null>(null);
-  const [screen, setScreen] = useState<"menu" | "new" | "tutorial" | "play">("menu");
+  const [screen, setScreen] = useState<"menu" | "modes" | "roleplay" | "new" | "tutorial" | "play">("menu");
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [mapLayer, setMapLayer] = useState<MapLayer>("owner");
   const [governmentOpen, setGovernmentOpen] = useState(false);
@@ -456,11 +457,18 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
           </details>}
         </div>}
         {!connection && screen === "menu" && <StartMenu saveCount={saves?.length ?? null} busy={busy}
-          hasCurrent={soloGame.playerCountryId !== null} newGame={launch} resume={() => void slot("recent")}
+          hasCurrent={soloGame.playerCountryId !== null} newGame={(tutorial) => {
+            if (tutorial) launch(true);
+            else { setNotice(""); void interfaceCue(); setScreen("modes"); }
+          }} resume={() => void slot("recent")}
           gallery={() => { void interfaceCue(); setGalleryOpen(true); }} returnToGame={() => setScreen("play")} notice={notice}
           preferences={preferences} updatePreferences={updatePreferences} previewSound={() => void interfaceCue()} />}
+        {!connection && screen === "modes" && <ModeSelection busy={busy}
+          roleplay={() => { void interfaceCue(); setScreen("roleplay"); }}
+          scenario={() => launch(false)} back={() => setScreen("menu")} />}
+        {!connection && screen === "roleplay" && <RoleplayIntro back={() => setScreen("modes")} />}
         {picker && <aside className="country-picker">
-          <h1>选择国家</h1>
+          <h1>{screen === "tutorial" ? "新手模式" : "剧本模式"} · 选择国家</h1>
           {screen === "tutorial" && <p className="country-tip">推荐从瑞士或巴伐利亚开始。</p>}
           <div className="country-choices">
             {countries.map(c => <button key={c.id} aria-pressed={c.id === choice}
@@ -482,6 +490,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
             </label>
             <button className="advance" disabled={busy || !endYearSchema.safeParse(Number(endYear)).success}
               onClick={startNewGame}>开始执政</button>
+            {screen === "new" && <button className="menu-button" onClick={() => setScreen("modes")}>返回模式选择</button>}
             <button className="menu-button" onClick={() => setScreen("menu")}>返回主菜单</button>
           </footer>
         </aside>}
