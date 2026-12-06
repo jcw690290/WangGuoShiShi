@@ -138,6 +138,8 @@ export type GameCommand =
   | BorderCommand;
 
 export function createGame(scenario: Scenario, seed = 1820, difficulty: Difficulty = "standard", campaign?: CampaignSetup): GameState {
+  if (campaign && Date.UTC(campaign.endYear, 0, 1) <= Date.parse(scenario.startDate))
+    throw new GameRuleError("终局年份必须晚于剧本开局年份");
   const social = initSociety(scenario, seed),
     countries = Object.values(scenario.countries),
     owned = Object.values(scenario.states).filter((s) => s.ownerId !== null);

@@ -18,7 +18,7 @@ const atlasTints: Record<string, string> = {
   country_29: "#8ab8ad",
 };
 export const countryColor = (country: Country) =>
-  paperColor(atlasTints[country.id] ?? country.color);
+  country.mapColor ?? paperColor(atlasTints[country.id] ?? country.color);
 export function paperColor(hex: string): string {
   const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   return (

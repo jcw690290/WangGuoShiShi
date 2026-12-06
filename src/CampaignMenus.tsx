@@ -15,8 +15,9 @@ import type { Scenario } from "./scenario/scenario.ts";
 import type { GameState } from "./game/engine.ts";
 import { projectName, remainingProjectPoints } from "./game/economy.ts";
 
-export function StartMenu({ saveCount, busy, hasCurrent, newGame, resume, gallery, returnToGame, notice,
+export function StartMenu({ startYear, saveCount, busy, hasCurrent, newGame, resume, gallery, returnToGame, notice,
   preferences, updatePreferences, previewSound }: {
+  startYear: number;
   saveCount: number | null;
   busy: boolean;
   hasCurrent: boolean;
@@ -31,7 +32,7 @@ export function StartMenu({ saveCount, busy, hasCurrent, newGame, resume, galler
 }) {
   return <section className="launcher" aria-labelledby="launcher-title">
     <h1 id="launcher-title">万国史诗</h1>
-    <p>1820–{defaultEndYear}</p>
+    <p>{startYear}–{defaultEndYear}</p>
     <div className="launcher-actions">
       <button className="advance" onClick={() => newGame(false)} disabled={busy}>新游戏</button>
       <button className="menu-button" onClick={resume} disabled={busy || !saveCount}>继续游戏</button>

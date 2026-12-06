@@ -14,6 +14,8 @@ export interface Country {
   name: string;
   color: string;
   treasury: number;
+  mapColor?: string;
+  capital?: { name: string; x: number; y: number };
   selectable?: false;
 }
 
@@ -39,6 +41,7 @@ export interface Scenario {
   name: string;
   startDate: string;
   endDate?: string;
+  unownedColor?: string;
   countries: Record<string, Country>;
   states: Record<string, ScenarioState>;
   borderDispute: z.infer<typeof borderDispute>;

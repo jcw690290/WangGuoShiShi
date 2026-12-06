@@ -2,7 +2,8 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { loadGeometry } from "./map/geometry.ts";
 import { listGameSaves } from "./game/storage.ts";
-import { atlas, scenario } from "./scenario/scenario.ts";
+import { atlas } from "./scenario/scenario.ts";
+import { scenario } from "./scenario/world-1913.ts";
 import "./styles.css";
 
 const root = createRoot(document.getElementById("root")!);

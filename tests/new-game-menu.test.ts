@@ -26,18 +26,18 @@ function buttons(node: ReactNode): ReactElement<ButtonHTMLAttributes<HTMLButtonE
 }
 
 test("模式选择展示两个独立入口，剧本保留原有玩法说明", () => {
-  const html = renderToStaticMarkup(ModeSelection({ busy: false, roleplay() {}, scenario() {}, back() {} }));
+  const html = renderToStaticMarkup(ModeSelection({ scenarioName: "1913 世界剧本", busy: false, roleplay() {}, scenario() {}, back() {} }));
   assert.match(html, /选择游戏模式/);
   assert.match(html, /角色扮演/);
   assert.match(html, /国家领导人/);
   assert.match(html, /剧本模式/);
   assert.match(html, /原有玩法/);
-  assert.match(html, /1820 世界剧本/);
+  assert.match(html, /1913 世界剧本/);
 });
 
 test("两个模式和返回按钮分别调用对应回调", () => {
   const calls: string[] = [];
-  const view = ModeSelection({ busy: false, roleplay: () => calls.push("roleplay"),
+  const view = ModeSelection({ scenarioName: "1913 世界剧本", busy: false, roleplay: () => calls.push("roleplay"),
     scenario: () => calls.push("scenario"), back: () => calls.push("back") });
   const actions = buttons(view);
   assert.equal(actions.length, 3);
@@ -46,7 +46,7 @@ test("两个模式和返回按钮分别调用对应回调", () => {
 });
 
 test("忙碌时禁止进入新模式，仍可返回主菜单", () => {
-  const actions = buttons(ModeSelection({ busy: true, roleplay() {}, scenario() {}, back() {} }));
+  const actions = buttons(ModeSelection({ scenarioName: "1913 世界剧本", busy: true, roleplay() {}, scenario() {}, back() {} }));
   assert.equal(actions[0].props.disabled, true);
   assert.equal(actions[1].props.disabled, true);
   assert.notEqual(actions[2].props.disabled, true);

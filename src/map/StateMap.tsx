@@ -95,7 +95,7 @@ async function mountMap(
     return { text, box, height };
   });
   const capitalMarkers = Object.keys(baseScenario.countries).map((id) => {
-    const { x, y } = capitals[id];
+    const { x, y } = baseScenario.countries[id].capital ?? capitals[id];
     const marker = new Graphics()
       .circle(0, 0, 7).fill("#56351f").stroke({ color: "#fff4cd", width: 1.5 })
       .star(0, 0, 5, 5, 2.2).fill("#ffda81");
@@ -108,7 +108,7 @@ async function mountMap(
   let focus: string | null = null;
   let previewCountry: string | null = null;
   function centerCapital(country: string) {
-    const point = capitals[country];
+    const point = baseScenario.countries[country].capital ?? capitals[country];
     const view = gesture.view;
     const baseScale = scaleOf({ ...view, zoom: 1 });
     // Keep the capital centered even near a pole or on a tall phone screen.
@@ -273,7 +273,8 @@ async function mountMap(
       if (previousOwners !== owners || previousCells !== cells) {
         for (const [id, shape] of shapes) {
           const owner = owners[id];
-          const color = cells ? cells[id].color : owner ? countryColor(scenario.countries[owner]) : UNCLAIMED_COLOR;
+          const color = cells ? cells[id].color : owner ? countryColor(scenario.countries[owner])
+            : scenario.unownedColor ?? UNCLAIMED_COLOR;
           shape.clear();
           for (const [shell, ...holes] of geometry[id]) {
             shape

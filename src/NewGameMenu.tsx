@@ -1,5 +1,6 @@
-export function ModeSelection({ busy, roleplay, scenario, back }: {
+export function ModeSelection({ busy, scenarioName, roleplay, scenario, back }: {
   busy: boolean;
+  scenarioName: string;
   roleplay: () => void;
   scenario: () => void;
   back: () => void;
@@ -17,7 +18,7 @@ export function ModeSelection({ busy, roleplay, scenario, back }: {
       </button>
       <button type="button" className="menu-button mode-card" disabled={busy} onClick={scenario}>
         <span className="mode-card-heading"><strong>剧本模式</strong><span className="mode-badge">原有玩法</span></span>
-        <span className="mode-card-subtitle">1820 世界剧本</span>
+        <span className="mode-card-subtitle">{scenarioName}</span>
         <span className="mode-card-description">选择国家，统筹经济、政治、科技、外交与战争。</span>
         <span className="mode-card-action">选择国家 ›</span>
       </button>
