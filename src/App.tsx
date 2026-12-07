@@ -58,6 +58,9 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
   const [loadedSettings] = useState(loadLauncherPreferences);
   const [preferences, setPreferences] = useState(loadedSettings.preferences);
   const audio = useRef<AudioContext | null>(null);
+  const startYear = Number(baseScenario.startDate.slice(0, 4));
+  const minimumEndYear = startYear + 1;
+  const campaignEndYearSchema = endYearSchema.min(minimumEndYear);
   const [endYear, setEndYear] = useState(String(defaultEndYear));
   const [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(initialSaveNotice || loadedSettings.message);
@@ -198,7 +201,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
     setScreen(tutorial ? "tutorial" : "new");
   }
   function startNewGame() {
-    const year = endYearSchema.parse(Number(endYear));
+    const year = campaignEndYearSchema.parse(Number(endYear));
     if (soloGame.playerCountryId && !window.confirm("开始新局会替换当前内存进度。已有存档可以继续读取。")) return;
     savedMonth.current = 0;
     setUntil(null);
@@ -456,20 +459,20 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
             </div>
           </details>}
         </div>}
-        {!connection && screen === "menu" && <StartMenu saveCount={saves?.length ?? null} busy={busy}
+        {!connection && screen === "menu" && <StartMenu startYear={startYear} saveCount={saves?.length ?? null} busy={busy}
           hasCurrent={soloGame.playerCountryId !== null} newGame={(tutorial) => {
             if (tutorial) launch(true);
             else { setNotice(""); void interfaceCue(); setScreen("modes"); }
           }} resume={() => void slot("recent")}
           gallery={() => { void interfaceCue(); setGalleryOpen(true); }} returnToGame={() => setScreen("play")} notice={notice}
           preferences={preferences} updatePreferences={updatePreferences} previewSound={() => void interfaceCue()} />}
-        {!connection && screen === "modes" && <ModeSelection busy={busy}
+        {!connection && screen === "modes" && <ModeSelection busy={busy} scenarioName={baseScenario.name}
           roleplay={() => { void interfaceCue(); setScreen("roleplay"); }}
           scenario={() => launch(false)} back={() => setScreen("menu")} />}
         {!connection && screen === "roleplay" && <RoleplayIntro back={() => setScreen("modes")} />}
         {picker && <aside className="country-picker">
           <h1>{screen === "tutorial" ? "新手模式" : "剧本模式"} · 选择国家</h1>
-          {screen === "tutorial" && <p className="country-tip">推荐从瑞士或巴伐利亚开始。</p>}
+          {screen === "tutorial" && <p className="country-tip">推荐从瑞士开始。</p>}
           <div className="country-choices">
             {countries.map(c => <button key={c.id} aria-pressed={c.id === choice}
               onClick={() => setChoice(c.id)}>
@@ -477,7 +480,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
             </button>)}
           </div>
           <footer>
-            <small>首府 · {capitals[choice].name}</small>
+            <small>首府 · {(baseScenario.countries[choice].capital ?? capitals[choice]).name}</small>
             {backgroundCountries.length > 0 && <small>背景势力（不可选） · {backgroundCountries.map(({ name }) => name).join("、")}</small>}
             <label>难度
               <select aria-label="开局难度" value={openingDifficulty}
@@ -486,9 +489,9 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
               </select>
             </label>
             <label>终局年份
-              <input type="number" min={1821} max={9999} value={endYear} onChange={(event) => setEndYear(event.target.value)} />
+              <input type="number" min={minimumEndYear} max={9999} value={endYear} onChange={(event) => setEndYear(event.target.value)} />
             </label>
-            <button className="advance" disabled={busy || !endYearSchema.safeParse(Number(endYear)).success}
+            <button className="advance" disabled={busy || !campaignEndYearSchema.safeParse(Number(endYear)).success}
               onClick={startNewGame}>开始执政</button>
             {screen === "new" && <button className="menu-button" onClick={() => setScreen("modes")}>返回模式选择</button>}
             <button className="menu-button" onClick={() => setScreen("menu")}>返回主菜单</button>

@@ -1,0 +1,977 @@
+{
+  "groups": {
+    "#0570b0": {
+      "div": "#box0",
+      "label": "中华民国",
+      "paths": [
+        "Northern_Manchuria",
+        "Southern_Manchuria",
+        "Hinggan",
+        "Beijing",
+        "Zhili",
+        "Shengjing",
+        "Shandong",
+        "Shanxi",
+        "Urga",
+        "Uliastai",
+        "Tuva",
+        "Dzungaria",
+        "Tianshan",
+        "Alxa",
+        "Gansu",
+        "Ningxia",
+        "Xian",
+        "Henan",
+        "Northern_Anhui",
+        "Jiangsu",
+        "Suzhou",
+        "Zhejiang",
+        "Fujian",
+        "Jiangxi",
+        "Shaozhou",
+        "Guangdong",
+        "Guangxi",
+        "Guizhou",
+        "Yunnan",
+        "Sichuan",
+        "Lhasa",
+        "Ngari",
+        "Qinghai",
+        "Chongqing",
+        "Hunan",
+        "Eastern_Hubei",
+        "Southern_Anhui",
+        "Nanjing",
+        "Western_Hubei"
+      ]
+    },
+    "#74a9cf": {
+      "div": "#box0",
+      "label": "日本帝国",
+      "paths": [
+        "Tohoku",
+        "Kanto",
+        "Chubu",
+        "Kansai",
+        "Shikoku",
+        "Chugoku",
+        "Busan",
+        "Yangho",
+        "Seoul",
+        "Pyongyang",
+        "Sariwon",
+        "Hokkaido",
+        "Formosa",
+        "Ryukyu_Islands",
+        "Kyushu"
+      ]
+    },
+    "#ff7f00": {
+      "div": "#box0",
+      "label": "大不列颠及北爱尔兰联合王国",
+      "paths": [
+        "Midlands",
+        "Yorkshire",
+        "Lowlands",
+        "Highlands",
+        "Ulster",
+        "Leinster",
+        "Connaught",
+        "Munster",
+        "Lancashire",
+        "East_Anglia",
+        "Home_Counties",
+        "West_Country",
+        "Wales",
+        "Ivory_Coast",
+        "Dahomey",
+        "Togo",
+        "Egyptian_Desert",
+        "Matruh",
+        "Lower_Egypt",
+        "Middle_Egypt",
+        "Sinai",
+        "Upper_Egypt",
+        "Dongola",
+        "Kordofan",
+        "Darfur",
+        "Blue_Nile",
+        "Equatoria",
+        "Uganda",
+        "Rift_Valley",
+        "Kenya",
+        "Northern_Cape",
+        "Cape_Colony",
+        "Eastern_Cape",
+        "Zululand",
+        "Transvaal",
+        "Vrystaat",
+        "Botswana",
+        "Zambezi",
+        "Zambia",
+        "Kazembe",
+        "Yemen",
+        "Oman",
+        "Abu_Dhabi",
+        "Gujarat",
+        "Sindh",
+        "Baluchistan",
+        "Rajputana",
+        "Punjab",
+        "Kashmir",
+        "Delhi",
+        "Pashtunistan",
+        "Quetta",
+        "Central_India",
+        "Awadh",
+        "Himalayas",
+        "Bihar",
+        "North_Bengal",
+        "Assam",
+        "Kachin",
+        "Burma",
+        "Pegu",
+        "Shan_States",
+        "Tenasserim",
+        "Malaya",
+        "North_Borneo",
+        "South_Bengal",
+        "Orissa",
+        "Andhra",
+        "Nagpur",
+        "Hyderabad",
+        "Madras",
+        "Ceylon",
+        "Travancore",
+        "Mysore",
+        "Bombay",
+        "Guayana",
+        "Yukon_Territory",
+        "British_Columbia",
+        "Northwest_Territories",
+        "Nunavut",
+        "Quebec",
+        "Newfoundland",
+        "Ontario",
+        "Manitoba",
+        "Saskatchewan",
+        "Alberta",
+        "North_Island",
+        "South_Island",
+        "Tasmania",
+        "New_South_Wales",
+        "Queensland",
+        "South_Australia",
+        "Northern_Territory",
+        "Western_Australia",
+        "Victoria",
+        "Honduras"
+      ]
+    },
+    "#3264c8": {
+      "div": "#box0",
+      "label": "法兰西第三共和国",
+      "paths": [
+        "Languedoc",
+        "Aquitaine",
+        "Guyenne",
+        "Poitou",
+        "Maine_Anjou",
+        "Brittany",
+        "Normandy",
+        "Orleans",
+        "Picardy",
+        "Champagne",
+        "French_Low_Countries",
+        "Ile_De_France",
+        "Lorraine",
+        "Franche_Comte",
+        "Burgundy",
+        "Rhone",
+        "Provence",
+        "Savoy",
+        "Auvergne_Limousin",
+        "Corsica",
+        "East_Sahara",
+        "Sahara",
+        "Timbuktu",
+        "Inner_Mauritania",
+        "Mauritania",
+        "Senegal",
+        "Gambia",
+        "Guinea",
+        "Windward_Coast",
+        "Sierra_Leone",
+        "Western_Mali",
+        "Eastern_Mali",
+        "Volta",
+        "Ghana",
+        "Niger",
+        "Outer_Hausaland",
+        "Tunisia",
+        "Constantine",
+        "Algiers",
+        "Oran",
+        "Chad",
+        "Waddai",
+        "Bornu",
+        "East_Hausaland",
+        "Hausaland",
+        "Benin",
+        "Niger_Delta",
+        "Nigeria",
+        "Yoruba_States",
+        "Ubangi_Shari",
+        "Congo",
+        "Somaliland",
+        "North_Madagascar",
+        "South_Madagascar",
+        "Indian_Ocean_Territory",
+        "Gabon",
+        "Tonkin",
+        "Laos",
+        "Annam",
+        "Mekong",
+        "Cambodia",
+        "West_Indies"
+      ]
+    },
+    "#ffff33": {
+      "div": "#box0",
+      "label": "德意志帝国",
+      "paths": [
+        "Hannover",
+        "Westphalia",
+        "Ruhr",
+        "Hesse",
+        "Rhineland",
+        "North_Rhine",
+        "Alsace_Lorraine",
+        "Baden",
+        "Franconia",
+        "Wurttemberg",
+        "Bavaria",
+        "Saxony",
+        "Anhalt",
+        "Silesia",
+        "Posen",
+        "West_Prussia",
+        "East_Prussia",
+        "Pomerania",
+        "Brandenburg",
+        "Mecklenburg",
+        "Schleswig_Holstein",
+        "Elbe",
+        "Brunswick",
+        "South_Cameroon",
+        "North_Cameroon",
+        "Hereroland",
+        "Namaqualand",
+        "Lindi",
+        "Tanganyika",
+        "Zanzibar",
+        "Kanak",
+        "Eastern_New_Guinea",
+        "West_Micronesia",
+        "East_Micronesia",
+        "Nauru",
+        "Solomon_Islands",
+        "Bougainville",
+        "Fiji",
+        "Vanuatu"
+      ]
+    },
+    "#238b45": {
+      "div": "#box0",
+      "label": "奥匈帝国",
+      "paths": [
+        "Central_Hungary",
+        "Transdanubia",
+        "Austria",
+        "Moravia",
+        "Bohemia",
+        "West_Slovakia",
+        "Styria",
+        "Tyrol",
+        "South_Tyrol",
+        "Slovenia",
+        "Croatia",
+        "Dalmatia",
+        "Bosnia",
+        "Slavonia",
+        "Delvidek",
+        "Banat",
+        "Bekes",
+        "Southern_Transylvania",
+        "Northern_Transylvania",
+        "East_Slovakia",
+        "West_Galicia",
+        "East_Galicia"
+      ]
+    },
+    "#fed9a6": {
+      "div": "#box0",
+      "label": "俄罗斯帝国",
+      "paths": [
+        "Ufa",
+        "Kazan",
+        "Chuvashia",
+        "Tambov",
+        "Tartaria",
+        "Samara",
+        "Nizhny_Novgorod",
+        "Yaroslavl",
+        "Novgorod",
+        "East_Karelia",
+        "Surgut",
+        "Perm",
+        "Ural",
+        "Nenetsia",
+        "Galich",
+        "Arkhangelsk",
+        "Kola",
+        "Oulu",
+        "Kuopio",
+        "Ostrobothnia",
+        "Uusimaa",
+        "West_Karelia",
+        "Talinn",
+        "Tartu",
+        "Riga",
+        "Courland",
+        "Kaunas",
+        "Vilnius",
+        "Brest",
+        "Mazovia",
+        "Lesser_Poland",
+        "Greater_Poland",
+        "Minsk",
+        "Kiev",
+        "Volhynia",
+        "Cherson",
+        "Bessarabia",
+        "Kharkov",
+        "Chernihiv",
+        "Mogilev",
+        "Vitebsk",
+        "Pskov",
+        "Ingria",
+        "Oryol",
+        "Smolensk",
+        "Tver",
+        "Kursk",
+        "Taurida",
+        "Ryazan",
+        "Moscow",
+        "Crimea",
+        "Rostov",
+        "Kuban",
+        "Stavropol",
+        "Astrakhan",
+        "Vyatka",
+        "North_Caucasus",
+        "Greater_Caucasus",
+        "Armenia",
+        "Elizavetpol",
+        "Azerbaijan",
+        "Kars",
+        "Dagestan",
+        "Kalmykia",
+        "Uralsk",
+        "Aktobe",
+        "Turkmenia",
+        "Khiva",
+        "Uzbekia",
+        "Syrdarya",
+        "Fergana",
+        "Merz",
+        "Tajikistan",
+        "Kirghizia",
+        "Jetisy",
+        "Semireche",
+        "Akmolinsk",
+        "Chelyabinsk",
+        "Tobolsk",
+        "Tomsk",
+        "Krasnoyarsk",
+        "Irkutsk",
+        "Altai",
+        "Buryatia",
+        "Trans_Baikal",
+        "Upper_Yeniseysk",
+        "Ob",
+        "Yakutsk",
+        "Chukotka",
+        "Kolyma",
+        "Amur",
+        "Okhotsk",
+        "Kamchatka",
+        "Sakhalin",
+        "Outer_Manchuria"
+      ]
+    },
+    "#4daf4a": {
+      "div": "#box0",
+      "label": "尼德兰共和国",
+      "paths": [
+        "Holland",
+        "Gelre",
+        "Friesland",
+        "Aceh",
+        "South_Sumatra",
+        "East_Java",
+        "Central_Java",
+        "West_Java",
+        "West_Borneo",
+        "East_Borneo",
+        "North_Sumatra",
+        "Celebes",
+        "Moluccas",
+        "Western_New_Guinea",
+        "Sunda_Islands"
+      ]
+    },
+    "#38a6a5": {
+      "div": "#box0",
+      "label": "比利时王国",
+      "paths": [
+        "Flanders",
+        "Wallonia",
+        "Bas_Congo",
+        "Kasai",
+        "Equateur",
+        "Congo_Orientale",
+        "Katanga"
+      ]
+    },
+    "#008080": {
+      "div": "#box0",
+      "label": "意大利王国",
+      "paths": [
+        "Calabria",
+        "Sicily",
+        "Malta",
+        "Campania",
+        "Apulia",
+        "Abruzzo",
+        "Lazio",
+        "Umbria",
+        "Tuscany",
+        "Emilia",
+        "Piedmont",
+        "Lombardy",
+        "Venetia",
+        "Istria",
+        "Romagna",
+        "Sardinia",
+        "Libya",
+        "Libyan_Desert",
+        "Tripoli",
+        "Eritrea"
+      ]
+    },
+    "#d9b400": {
+      "div": "#box0",
+      "label": "西班牙王国",
+      "paths": [
+        "Aragon",
+        "Castile",
+        "Galicia",
+        "Asturias",
+        "Navarra",
+        "Catalonia",
+        "Toledo",
+        "Granada",
+        "Andalusia",
+        "Badajoz",
+        "Valencia",
+        "Al_Rif",
+        "Inner_Morocco",
+        "Fez",
+        "Marrakech",
+        "West_Sahara",
+        "Madeira",
+        "Canary_Islands",
+        "Azores",
+        "Baleares"
+      ]
+    },
+    "#8c6bb1": {
+      "div": "#box0",
+      "label": "葡萄牙共和国",
+      "paths": [
+        "Estremadura",
+        "Alentejo",
+        "Beira",
+        "South_Angola",
+        "East_Angola",
+        "North_Angola",
+        "Mocambique",
+        "Lourenco_Marques",
+        "Zambezia"
+      ]
+    },
+    "#4d004b": {
+      "div": "#box0",
+      "label": "奥斯曼帝国",
+      "paths": [
+        "Deir_Ez_Zor",
+        "Baghdad",
+        "Mosul",
+        "Basra",
+        "Persian_Kurdistan",
+        "Urmia",
+        "Khuzestan",
+        "Luristan",
+        "Syria",
+        "Transjordan",
+        "Hedjaz",
+        "Lebanon",
+        "Aleppo",
+        "Palestine",
+        "Diyarbakir",
+        "Erzurum",
+        "Trabzon",
+        "Ankara",
+        "Kastamonu",
+        "Hudavendigar",
+        "Konya",
+        "Adana",
+        "Cyprus",
+        "Eastern_Thrace",
+        "Aydin"
+      ]
+    },
+    "#0f8554": {
+      "div": "#box0",
+      "label": "希腊王国",
+      "paths": [
+        "Macedonia",
+        "Thessalia",
+        "Attica",
+        "Peloponnese",
+        "Ionian_Islands",
+        "East_Aegean_Islands",
+        "West_Aegean_Islands",
+        "Crete"
+      ]
+    },
+    "#d6604d": {
+      "div": "#box0",
+      "label": "黑山王国",
+      "paths": [
+        "Montenegro"
+      ]
+    },
+    "#70a494": {
+      "div": "#box0",
+      "label": "阿尔巴尼亚王国",
+      "paths": [
+        "Albania"
+      ]
+    },
+    "#023858": {
+      "div": "#box0",
+      "label": "塞尔维亚王国",
+      "paths": [
+        "Northern_Serbia",
+        "Southern_Serbia",
+        "Skopia"
+      ]
+    },
+    "#fdae61": {
+      "div": "#box0",
+      "label": "罗马尼亚王国",
+      "paths": [
+        "Wallachia",
+        "Moldavia"
+      ]
+    },
+    "#b9a087": {
+      "div": "#box0",
+      "label": "保加利亚王国",
+      "paths": [
+        "Dobrudja",
+        "Bulgaria",
+        "Northern_Thrace",
+        "Western_Thrace"
+      ]
+    },
+    "#fb8072": {
+      "div": "#box0",
+      "label": "瑞士联邦",
+      "paths": [
+        "East_Switzerland",
+        "West_Switzerland"
+      ]
+    },
+    "#fee090": {
+      "div": "#box0",
+      "label": "丹麦王国",
+      "paths": [
+        "Jutland",
+        "Zealand",
+        "Iceland",
+        "Greenland"
+      ]
+    },
+    "#4393c3": {
+      "div": "#box0",
+      "label": "挪威王国",
+      "paths": [
+        "Western_Norway",
+        "Eastern_Norway",
+        "Northern_Norway"
+      ]
+    },
+    "#2166ac": {
+      "div": "#box0",
+      "label": "瑞典王国",
+      "paths": [
+        "Gotaland",
+        "Scania",
+        "Svealand",
+        "Norrland"
+      ]
+    },
+    "#fc8d59": {
+      "div": "#box0",
+      "label": "内志第三王国",
+      "paths": [
+        "Nejd",
+        "Hail"
+      ]
+    },
+    "#b3de69": {
+      "div": "#box0",
+      "label": "伊朗卡扎尔王朝",
+      "paths": [
+        "Khorasan",
+        "Semnan",
+        "Irakajemi",
+        "Mazandaran",
+        "Tabriz",
+        "Isfahan",
+        "Fars",
+        "Laristan",
+        "Sistan",
+        "Kerman"
+      ]
+    },
+    "#3690c0": {
+      "div": "#box0",
+      "label": "阿富汗酋长国",
+      "paths": [
+        "Kandahar",
+        "Central_Highlands",
+        "Balkh",
+        "Kabul",
+        "Herat",
+        "Northern_Baluchistan"
+      ]
+    },
+    "#5f4690": {
+      "div": "#box0",
+      "label": "埃塞俄比亚帝国",
+      "paths": [
+        "Oromia",
+        "Gonder",
+        "Amhara"
+      ]
+    },
+    "#00441b": {
+      "div": "#box0",
+      "label": "暹罗王国",
+      "paths": [
+        "Bangkok",
+        "Nakhon_Ratchasima",
+        "Chiang_Mai"
+      ]
+    },
+    "#f781bf": {
+      "div": "#box0",
+      "label": "美利坚合众国",
+      "paths": [
+        "Oregon",
+        "California",
+        "Nevada",
+        "Arizona",
+        "Utah",
+        "Idaho",
+        "Montana",
+        "Washington",
+        "Wyoming",
+        "South_Dakota",
+        "Minnesota",
+        "North_Dakota",
+        "Nebraska",
+        "Colorado",
+        "New_Mexico",
+        "Texas",
+        "Louisiana",
+        "Mississippi",
+        "Alabama",
+        "Florida",
+        "Georgia",
+        "North_Carolina",
+        "Tennessee",
+        "Virginia",
+        "District_Of_Columbia",
+        "Maryland",
+        "Delaware",
+        "New_Jersey",
+        "New_Brunswick",
+        "Maine",
+        "New_Hampshire",
+        "Vermont",
+        "Massachusetts",
+        "New_York",
+        "Pennsylvania",
+        "West_Virginia",
+        "South_Carolina",
+        "Kentucky",
+        "Indiana",
+        "Michigan",
+        "Wisconsin",
+        "Iowa",
+        "Missouri",
+        "Kansas",
+        "Oklahoma",
+        "Illinois",
+        "Ohio",
+        "Arkansas",
+        "Alaska",
+        "Hawaiian_Islands",
+        "Liberia",
+        "Luzon",
+        "Mindanao",
+        "Visayas",
+        "Bahamas",
+        "Santo_Domingo",
+        "Puerto_Rico"
+      ]
+    },
+    "#41ae76": {
+      "div": "#box0",
+      "label": "墨西哥共和国",
+      "paths": [
+        "Chihuahua",
+        "Sonora",
+        "Baja_California",
+        "Sinaloa",
+        "Durango",
+        "Rio_Grande",
+        "Veracruz",
+        "Yucatan",
+        "Chiapas",
+        "Oaxaca",
+        "Mexico",
+        "Jalisco",
+        "Bajio",
+        "Guerrero",
+        "Zacatecas"
+      ]
+    },
+    "#f46d43": {
+      "div": "#box0",
+      "label": "古巴共和国",
+      "paths": [
+        "Cuba"
+      ]
+    },
+    "#b30000": {
+      "div": "#box0",
+      "label": "海地共和国",
+      "paths": [
+        "Haiti"
+      ]
+    },
+    "#1d6996": {
+      "div": "#box0",
+      "label": "危地马拉共和国",
+      "paths": [
+        "Guatemala"
+      ]
+    },
+    "#de8a5a": {
+      "div": "#box0",
+      "label": "萨尔瓦多共和国",
+      "paths": [
+        "San_Salvador"
+      ]
+    },
+    "#a65628": {
+      "div": "#box0",
+      "label": "尼加拉瓜共和国",
+      "paths": [
+        "Nicaragua"
+      ]
+    },
+    "#4575b4": {
+      "div": "#box0",
+      "label": "哥斯达黎加共和国",
+      "paths": [
+        "Costa_Rica"
+      ]
+    },
+    "#8c96c6": {
+      "div": "#box0",
+      "label": "巴拿马共和国",
+      "paths": [
+        "Panama"
+      ]
+    },
+    "#fccde5": {
+      "div": "#box0",
+      "label": "厄瓜多尔共和国",
+      "paths": [
+        "Ecuador"
+      ]
+    },
+    "#ccebc5": {
+      "div": "#box0",
+      "label": "哥伦比亚共和国",
+      "paths": [
+        "Guaviare",
+        "Cundinamarca",
+        "Antioquia",
+        "Cauca"
+      ]
+    },
+    "#decbe4": {
+      "div": "#box0",
+      "label": "委内瑞拉共和国",
+      "paths": [
+        "Bolivar",
+        "Miranda",
+        "Zulia"
+      ]
+    },
+    "#ca562c": {
+      "div": "#box0",
+      "label": "秘鲁共和国",
+      "paths": [
+        "Pastaza",
+        "Cajamarca",
+        "Lima",
+        "Ica",
+        "Arequipa"
+      ]
+    },
+    "#94346e": {
+      "div": "#box0",
+      "label": "智利共和国",
+      "paths": [
+        "Tarapaca",
+        "Antofagasta",
+        "Santiago",
+        "Araucania",
+        "Los_Rios"
+      ]
+    },
+    "#984ea3": {
+      "div": "#box0",
+      "label": "玻利维亚共和国",
+      "paths": [
+        "Santa_Cruz",
+        "La_Paz",
+        "Jujuy",
+        "Potosi"
+      ]
+    },
+    "#66c2a4": {
+      "div": "#box0",
+      "label": "巴拉圭共和国",
+      "paths": [
+        "Alto_Paraguay",
+        "Bajo_Paraguay"
+      ]
+    },
+    "#e17c05": {
+      "div": "#box0",
+      "label": "阿根廷共和国",
+      "paths": [
+        "Chaco",
+        "Santa_Fe",
+        "Corrientes",
+        "La_Pampa",
+        "Tucuman",
+        "Rio_Negro",
+        "Patagonia",
+        "Buenos_Aires"
+      ]
+    },
+    "#986ba1": {
+      "div": "#box0",
+      "label": "乌拉圭共和国",
+      "paths": [
+        "Uruguay"
+      ]
+    },
+    "#fcfc00": {
+      "div": "#box0",
+      "label": "巴西共和国",
+      "paths": [
+        "Pernambuco",
+        "Piaui",
+        "Bahia",
+        "Maranhao",
+        "Goias",
+        "Ceara",
+        "Rio_Grande_Do_Norte",
+        "Paraiba",
+        "Minas_Gerais",
+        "Sao_Paulo",
+        "Parana",
+        "Santa_Catarina",
+        "Rio_Grande_Do_Sul",
+        "Rio_De_Janeiro",
+        "Mato_Grosso",
+        "Para",
+        "Amazonas",
+        "Acre"
+      ]
+    }
+  },
+  "background": "#ffffffff",
+  "legendFontColor": "#000000",
+  "legendBgColor": "#00000000",
+  "borders": "#000000",
+  "defaultColor": "#d1dbdd",
+  "labelsColor": "#6a0707",
+  "areBordersShown": true,
+  "legendRowsSameColor": true,
+  "scalingPatterns": true,
+  "legendSize": "custom",
+  "zoomMatrix": [
+    "2.18",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "2.18",
+    "0.00",
+    "0.00",
+    "0.00",
+    "0.00",
+    "1.00",
+    "0.00",
+    "-452.77",
+    "-574.34",
+    "0.00",
+    "1.00"
+  ],
+  "legendScale": 0.2584594083487056,
+  "legendWidth": 0,
+  "legendStatus": "show",
+  "strokeWidth": "medium",
+  "legendPosition": "bottom_left",
+  "legendBoxShape": "square",
+  "legendBorderColor": "#00000000",
+  "legendColumnCount": 1,
+  "legendFont": "Roboto:400",
+  "title": "1913",
+  "page": "victoria-3",
+  "hidden": [],
+  "v5": true
+}
