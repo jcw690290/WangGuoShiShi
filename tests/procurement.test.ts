@@ -33,7 +33,10 @@ test("实付军粮和军服从商品供给发出，国库与生产企业只各�
   assert.equal(production.cloth.output, market.cloth.supply + m.equipment.uniforms.delivered);
   assert.equal(access, 1);
   const purchases = militaryProcurementCost(m.procurement);
-  assert.equal(industrial!.sales, production.grain.sold! * market.grain.price + production.cloth.sold! * market.cloth.price + purchases);
+  // In this single-state market every civilian sale clears locally.
+  const quotes = settled.stateEconomies[stateId].localQuotes!;
+  const civilianSales = production.grain.sold! * Math.round(quotes.grain) + production.cloth.sold! * Math.round(quotes.cloth);
+  assert.equal(industrial!.sales, civilianSales + purchases);
 
   const { treasury, fiscal } = settled.countryEconomies[countryId];
   assert.equal(fiscal!.week.upkeepPaid, upkeep);

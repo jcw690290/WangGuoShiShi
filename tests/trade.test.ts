@@ -144,7 +144,11 @@ test("沿海州能按海运结算，旧陆路档继续可读，跨图边界按�
   const [shipment] = settled.lastEconomy!.trade!;
   assert.equal(shipment.mode, "sea");
   assert.equal(shipment.status, "shipped");
-  assert.equal(settled.lastEconomy!.countries[countryId].tradeSeaCargo, shipment.quantity * sea.tradeRoutes![0].cargoCost);
+  const internationalCargo = shipment.quantity * sea.tradeRoutes![0].cargoCost;
+  assert.equal(shipment.seaCargo!.delivered, internationalCargo);
+  // Domestic shipments and imports consume the same national convoy capacity.
+  const totalCargo = settled.lastEconomy!.countries[countryId].tradeSeaCargo!;
+  assert.ok(totalCargo >= internationalCargo && totalCargo <= effectiveConvoyCapacity(sea.nations[countryId]));
   assert.ok(shipment.seaCargo && shipment.seaCargo.required >= shipment.seaCargo.delivered);
   assert.equal(measureCampaign(world, settled, countryId, undefined, true).SEA,
     shipment.seaCargo.delivered / shipment.seaCargo.required);

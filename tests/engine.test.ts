@@ -160,7 +160,7 @@ test("投资池与国库单独扣款，两类工程共享建造力，闲置份�
 });
 test("施工闲置维护购买实物并占用国库现款，和在建岗位分别结算", () => {
   const initial = start();
-  const normal = projectEconomy(initial);
+  const normal = projectEconomy(initial, undefined, scenario);
   const standby = normal.states.border.constructionMaintenance!;
   assert.equal(standby.workers, 10);
   assert.equal(standby.wages, 1000);
