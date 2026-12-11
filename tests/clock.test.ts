@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceTick, createGame, dispatch, elapsedTicks, getGameDate, TICKS_PER_DAY } from "../src/game/engine.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
-import { encodeSnapshot } from "../src/online/protocol.ts";
 import { borderScenario } from "../src/scenario/scenario.ts";
 
 const scenario = borderScenario;
@@ -32,7 +31,7 @@ test("1820 年闰日只在跨过日界时改变日期", () => {
   assert.equal(getGameDate(scenario, dispatch(scenario, leapDay, { type: "advanceDay" })).toISOString().slice(0, 10), "1820-03-01");
 });
 
-test("日内存档续算与不中断一致，版本 5 从日界恢复", async () => {
+test("日内存档续算与不中断一致，版本 5 从日界恢复", () => {
   const { tickInDay, ...legacy } = start();
   const state = { ...legacy, elapsedDays: 6, tickInDay: TICKS_PER_DAY - 1 };
   const envelope = { version: saveVersion, scenarioId: scenario.id, state };
@@ -41,5 +40,4 @@ test("日内存档续算与不中断一致，版本 5 从日界恢复", async ()
   assert.deepEqual(advanceTick(scenario, restored), advanceTick(scenario, state));
   assert.throws(() => parseSave(scenario, { ...envelope, state: { ...state, tickInDay: 4 } }), /存档数据无效/);
   assert.equal(parseSave(scenario, { ...envelope, version: 5, state: legacy }).tickInDay, tickInDay);
-  await assert.rejects(encodeSnapshot(scenario, state), /必须在日界提交/);
 });

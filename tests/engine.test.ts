@@ -6,7 +6,6 @@ import { projectEconomy, constructionError, projectDeposit, projects, remainingP
 import { constructionSpending } from "../src/game/construction.ts";
 import { treasuryAccount } from "../src/game/finance-journal.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
-import { decodeSnapshot, encodeSnapshot } from "../src/online/protocol.ts";
 import { influence, reformConditions, reformWork } from "../src/game/society.ts";
 import type { Scenario } from "../src/scenario/scenario.ts";
 const scenario: Scenario = {
@@ -125,7 +124,7 @@ test("AI 使用共用建设指令，全国市场价格与本州供需按接入�
   bad.countryEconomies.second.queue[0].stateId = "border";
   assert.throws(() => load(bad), /无效/);
 });
-test("投资池与国库单独扣款，两类工程共享建造力，闲置份额可接管", async () => {
+test("投资池与国库单独扣款，两类工程共享建造力，闲置份额可接管", () => {
   const old = start();
   old.nations.first.investment = 500000;
   const both = send(
@@ -157,7 +156,6 @@ test("投资池与国库单独扣款，两类工程共享建造力，闲置份�
   assert.equal(canceled.nations.first.privateQueue.length, 0);
   assert.equal(canceled.nations.first.investment - g.nations.first.investment, projectDeposit("cloth"));
   assert.deepEqual(load(canceled), canceled);
-  assert.deepEqual(await decodeSnapshot(scenario, await encodeSnapshot(scenario, canceled)), canceled);
   assert.match(constructionError(scenario, g, "first", "border", "university", true)!, /私人资金/);
 });
 test("施工闲置维护购买实物并占用国库现款，和在建岗位分别结算", () => {

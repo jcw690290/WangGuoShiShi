@@ -4,12 +4,11 @@ import { aiDiplomacy } from "../src/game/diplomacy.ts";
 import { createGame, dispatch } from "../src/game/engine.ts";
 import { settleEconomy } from "../src/game/economy.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
-import { encodeSnapshot } from "../src/online/protocol.ts";
 import { borderScenario as scenario } from "../src/scenario/scenario.ts";
 
 const countryId = "country_01";
 
-test("改难度保留资金和人口，最低难度与变更时刻随存档续玩", async () => {
+test("改难度保留资金和人口，最低难度与变更时刻随存档续玩", () => {
   const fresh = createGame(scenario, 1820, "extreme");
   const expected = Math.round(scenario.countries[countryId].treasury * 16 / 26);
   assert.equal(fresh.countryEconomies[countryId].treasury, expected);
@@ -31,7 +30,6 @@ test("改难度保留资金和人口，最低难度与变更时刻随存档续�
   const migrated = parseSave(scenario, { ...save, version: 6, state: legacy });
   assert.equal(migrated.settings.difficulty, "standard");
   assert.equal(migrated.tickInDay, extreme.tickInDay);
-  await assert.rejects(encodeSnapshot(scenario, { ...extreme, tickInDay: 0 }), /联机房间使用标准规则/);
 });
 
 test("开发者倍率在结算中影响激进与 AI 施压，可恢复难度倍率", () => {

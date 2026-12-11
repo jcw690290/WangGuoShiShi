@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { createGame, dispatch, isPopulationMonth } from "../src/game/engine.ts";
 import { projectEconomy } from "../src/game/economy.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
-import { decodeSnapshot, encodeSnapshot } from "../src/online/protocol.ts";
 import { borderScenario } from "../src/scenario/scenario.ts";
 import { affinityLevel } from "../src/game/culture.ts";
 import { literacyOf } from "../src/game/society.ts";
@@ -11,7 +10,7 @@ import { literacyOf } from "../src/game/society.ts";
 const countryId = "country_01";
 const start = (scenario = borderScenario) => dispatch(scenario, createGame(scenario), { type: "selectCountry", countryId });
 
-test("月结仅在日界触发，按闰年实际天数算增长并使用实际供给", async () => {
+test("月结仅在日界触发，按闰年实际天数算增长并使用实际供给", () => {
   const scenario = borderScenario;
   const initial = start();
   const site = initial.societies.Yunnan;
@@ -44,7 +43,6 @@ test("月结仅在日界触发，按闰年实际天数算增长并使用实际�
   assert.strictEqual(subsequent.societies, after.societies);
   for (const [id, local] of Object.entries(after.stateEconomies))
     assert.equal(after.societies[id].pops.reduce((sum, person) => sum + person.people, 0), local.population);
-  assert.deepEqual(await decodeSnapshot(scenario, await encodeSnapshot(scenario, after)), after);
 });
 
 test("周结和月结同一天先结算市场，旧档续算保持月结进度", () => {
@@ -68,7 +66,7 @@ test("周结和月结同一天先结算市场，旧档续算保持月结进度",
   assert.deepEqual(parseSave(scenario, { version: saveVersion, scenarioId: scenario.id, state: next }), next);
 });
 
-test("文化亲近按月从居民、邻州接触和实付教育增加，远方联系衰减且保持人口身份", async () => {
+test("文化亲近按月从居民、邻州接触和实付教育增加，远方联系衰减且保持人口身份", () => {
   const g = start();
   const report = projectEconomy(g);
   const from = g.societies.Yunnan;
@@ -89,6 +87,5 @@ test("文化亲近按月从居民、邻州接触和实付教育增加，远方�
   funded.societies.Yunnan.populationServices = { school: 0, healthcare: 0, treatment: 0, policing: 0, university: 1 };
   const educated = dispatch(borderScenario, funded, { type: "advanceTick" });
   assert.ok(educated.societies.Yunnan.culturalAffinity![adjacentCulture] > updated[adjacentCulture]);
-  assert.deepEqual(await decodeSnapshot(borderScenario, await encodeSnapshot(borderScenario, educated)), educated);
   assert.deepEqual(parseSave(borderScenario, { version: saveVersion, scenarioId: borderScenario.id, state: educated }), educated);
 });

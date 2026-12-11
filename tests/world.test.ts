@@ -5,12 +5,11 @@ import { scenario, atlas, borderScenario } from "../src/scenario/scenario.ts";
 import { advanceDay, createGame, dispatch } from "../src/game/engine.ts";
 import { diplomaticTie } from "../src/game/diplomatic-ties.ts";
 import { tradeRestriction, isTradeLaw } from "../src/game/trade-policy.ts";
-import { applyPlayerCommand, decodeSnapshot, encodeSnapshot } from "../src/online/protocol.ts";
 import { landBorder } from "../src/game/diplomacy.ts";
 import { settleEconomy, weeklyBudgets } from "../src/game/economy.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
 import source from "../resources/1820_game_data.json" with { type: "json" };
-test("1820 年开局宗藩、朝贡贸易和共主关系保有独立主权与财政", async () => {
+test("1820 年开局宗藩、朝贡贸易和共主关系保有独立主权与财政", () => {
   const qing = "country_01", vietnam = "country_26", korea = "country_28", siam = "country_25";
   const britain = "country_02", hanover = "country_14";
   const initial = dispatch(scenario, createGame(scenario), { type: "selectCountry", countryId: qing });
@@ -30,13 +29,12 @@ test("1820 年开局宗藩、朝贡贸易和共主关系保有独立主权与财
       entries[id].tax + entries[id].publicIndustryIncome! - entries[id].upkeep);
   }
   const command = { type: "endDiplomaticTie", countryId: hanover, partnerId: britain } as const;
-  assert.throws(() => applyPlayerCommand(scenario, initial, qing, command), /只能操作自己控制的国家/);
-  const independent = applyPlayerCommand(scenario, initial, hanover, command);
+  const independent = dispatch(scenario, initial, command);
   assert.equal(diplomaticTie(independent, britain, hanover), undefined);
   assert.strictEqual(independent.ownerByStateId, initial.ownerByStateId);
   assert.strictEqual(independent.countryEconomies, initial.countryEconomies);
   assert.throws(() => dispatch(scenario, independent, command), /无可解除/);
-  assert.deepEqual(await decodeSnapshot(scenario, await encodeSnapshot(scenario, independent)), independent);
+  assert.deepEqual(parseSave(scenario, { version: saveVersion, scenarioId: scenario.id, state: independent }), independent);
   const duplicate = { ...initial, diplomaticTies: [...initial.diplomaticTies!, initial.diplomaticTies![0]] };
   assert.throws(() => parseSave(scenario, { version: saveVersion, scenarioId: scenario.id, state: duplicate }), /无效/);
 
@@ -48,8 +46,8 @@ test("1820 年开局宗藩、朝贡贸易和共主关系保有独立主权与财
   const opened = dispatch(borderScenario, local, offer);
   assert.equal(diplomaticTie(opened, qing, vietnam), undefined);
   assert.throws(() => dispatch(borderScenario, opened, offer), /待处理/);
-  const reloaded = await decodeSnapshot(borderScenario, await encodeSnapshot(borderScenario, opened));
-  const accepted = applyPlayerCommand(borderScenario, reloaded, vietnam,
+  const reloaded = parseSave(borderScenario, { version: saveVersion, scenarioId: borderScenario.id, state: opened });
+  const accepted = dispatch(borderScenario, reloaded,
     { type: "acceptDiplomaticTie", countryId: vietnam, partnerId: qing, kind: "tributeTrade" });
   assert.equal(diplomaticTie(accepted, qing, vietnam)?.kind, "tributeTrade");
   assert.equal(tradeRestriction(accepted, qing, vietnam), undefined);
@@ -60,7 +58,7 @@ test("1820 年开局宗藩、朝贡贸易和共主关系保有独立主权与财
   assert.deepEqual(afterWithdrawal.diplomaticTieOffers, []);
 
   const union = dispatch(borderScenario, local, { ...offer, kind: "personalUnion" });
-  const joined = applyPlayerCommand(borderScenario, union, vietnam,
+  const joined = dispatch(borderScenario, union,
     { type: "acceptDiplomaticTie", countryId: vietnam, partnerId: qing, kind: "personalUnion" });
   assert.equal(diplomaticTie(joined, qing, vietnam)?.senior, qing);
   joined.nations[vietnam].laws = [...joined.nations[vietnam].laws, "共和制"];

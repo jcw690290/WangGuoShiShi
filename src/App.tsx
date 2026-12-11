@@ -24,8 +24,6 @@ import type { MapLayer } from "./map/layers.ts";
 import { DrawerGrip, governmentEntries, MapGovernmentMenu, TreasuryStatus } from "./MapGovernment.tsx";
 import type { GovernmentTab } from "./MapGovernment.tsx";
 import type { StateGeometry } from "./map/geometry.ts";
-import { RoomDialog, useOnlineRoom } from "./online/RoomDialog.tsx";
-import type { Speed } from "./online/protocol.ts";
 import { atlas } from "./scenario/scenario.ts";
 import type { Scenario } from "./scenario/scenario.ts";
 import { endingStory, endingTitle } from "./scenario/endings.ts";
@@ -48,7 +46,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
   initialSaveNotice: string;
 }) {
   const [opening] = useState(() => createGame(baseScenario));
-  const [soloGame, setGame] = useState(opening),
+  const [game, setGame] = useState(opening),
     [selected, setSelected] = useState<string | null>(null);
   const [screen, setScreen] = useState<"menu" | "modes" | "roleplay" | "new" | "tutorial" | "play">("menu");
   const [galleryOpen, setGalleryOpen] = useState(false);
@@ -78,36 +76,16 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
   const [developerOpen, setDeveloperOpen] = useState(false);
   const logoClicks = useRef({ count: 0, time: -Infinity });
   const menu = useRef<HTMLDialogElement>(null);
-  const roomDialog = useRef<HTMLDialogElement>(null);
-  const online = useOnlineRoom(baseScenario, () => {
-    setUntil(null);
-    setSelected(null);
-    setNotice("");
-    setCommandId(null);
-  });
-  const { view, connection } = online;
-  const [commandId, setCommandId] = useState<number | null>(null);
-  const [onlineSpeed, setOnlineSpeed] = useState<Speed>(2000);
-  const onlineCountry = view?.room.members.find((member) => member.user === connection!.user)?.country;
-  const game = useMemo(() => {
-    return view?.game ? { ...view.game, playerCountryId: onlineCountry! } : soloGame;
-  }, [view?.game, onlineCountry, soloGame]);
   const scenario = useMemo(() => scenarioWithCivilWar(baseScenario, game.civilWar), [baseScenario, game.civilWar]);
-  const onlinePlaying = view?.room.status === "playing";
-  const canDrive = onlinePlaying && view.room.hostOnline && view.leased && !view.error;
   const [tab, setTab] = useState<GovernmentTab>("economy");
   const [search, setSearch] = useState("");
-  const seat = connection ? onlineCountry ?? null : screen === "play" ? game.playerCountryId : null;
+  const seat = screen === "play" ? game.playerCountryId : null;
   const player = seat ? controlledCivilCountry(game, seat) : null;
   const choosingSide = mustChooseCivilSide(game, seat);
   const civilWar = game.civilWar;
-  const finished = (onlinePlaying || (!connection && screen === "play")) && isScenarioFinished(scenario, game),
-    running = !finished && (onlinePlaying
-      ? view.room.hostOnline && view.room.speed > 0
-      : !connection && screen === "play" && !choosingSide && until !== null && elapsedTicks(game) < until),
-    actionPending = connection
-      ? online.busy || commandId !== null || !view?.room.hostOnline || Boolean(view.error)
-      : busy || running,
+  const finished = screen === "play" && isScenarioFinished(scenario, game),
+    running = !finished && screen === "play" && !choosingSide && until !== null && elapsedTicks(game) < until,
+    actionPending = busy || running,
     locked = actionPending || choosingSide;
   const site =
     selected ??
@@ -182,9 +160,9 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
     audio.current = null;
   }, []);
   const constitutionalWarning = player && constitutionalCrisisWarning(game, player);
-  const picker = !connection && (screen === "new" || screen === "tutorial");
+  const picker = screen === "new" || screen === "tutorial";
   function markGuide(step: number) {
-    if (!connection) setGame((state) => completeGuideStep(state, step));
+    setGame((state) => completeGuideStep(state, step));
   }
   function openGovernment(nextTab = tab) {
     if (!governmentOpen) void interfaceCue();
@@ -202,7 +180,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
   }
   function startNewGame() {
     const year = campaignEndYearSchema.parse(Number(endYear));
-    if (soloGame.playerCountryId && !window.confirm("开始新局会替换当前内存进度。已有存档可以继续读取。")) return;
+    if (game.playerCountryId && !window.confirm("开始新局会替换当前内存进度。已有存档可以继续读取。")) return;
     savedMonth.current = 0;
     setUntil(null);
     setSelected(null);
@@ -219,7 +197,6 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
     void listGameSaves().then(setSaves, (error: unknown) => setNotice("无法读取存档列表 · " + String(error)));
   }
   function clickLogo(time: number) {
-    if (connection) return;
     const count = time - logoClicks.current.time <= 1200 ? logoClicks.current.count + 1 : 1;
     logoClicks.current = { count, time };
     if (count !== 5) return;
@@ -228,18 +205,6 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
     setDeveloperOpen(true);
   }
   function send(cmd: GameCommand) {
-    if (connection) {
-      void online.act(async () => {
-        setNotice("等待房主确认指令…");
-        try {
-          setCommandId(await connection.submit(cmd));
-        } catch (error) {
-          setNotice("");
-          throw error;
-        }
-      });
-      return;
-    }
     setGame((previous) => {
       const next = dispatch(baseScenario, previous, cmd);
       return cmd.type === "queueConstruction" ? noteTutorialProject(next, {
@@ -247,20 +212,8 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
       }) : next;
     });
   }
-  const commandResult = view?.room.results.find((result) => result.id === commandId);
   useEffect(() => {
-    if (!commandResult) return;
-    setNotice(commandResult.error ? "指令未执行 · " + commandResult.error : "指令已执行");
-    setCommandId(null);
-  }, [commandResult]);
-  useEffect(() => {
-    if (!connection) {
-      setSelected(null);
-      setCommandId(null);
-    }
-  }, [connection]);
-  useEffect(() => {
-    if (connection || !running || until === null) return;
+    if (!running || until === null) return;
     const timer = setInterval(() => {
       if (document.hidden) return;
       setGame((previous) => elapsedTicks(previous) < until
@@ -268,7 +221,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
         : previous);
     }, 1000 / (speed === 5 ? maxTickRate : speed));
     return () => clearInterval(timer);
-  }, [running, until, speed, maxTickRate, baseScenario, connection]);
+  }, [running, until, speed, maxTickRate, baseScenario]);
   useEffect(() => {
     if (!choosingSide) return;
     setUntil(null);
@@ -289,33 +242,33 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
     if (governmentOpen && !menu.current!.open) menu.current!.showModal();
   }, [governmentOpen]);
   useEffect(() => {
-    if (!connection && screen === "play" && ending)
+    if (screen === "play" && ending)
       void archiveEnding(ending).catch((error: unknown) => setNotice("结局归档失败 · " + String(error)));
-  }, [connection, ending, screen]);
+  }, [ending, screen]);
   useEffect(() => {
-    if (!connection && screen === "play" && achievements?.length)
+    if (screen === "play" && achievements?.length)
       void archiveAchievements(achievements).catch((error: unknown) => setNotice("成就归档失败 · " + String(error)));
-  }, [connection, achievements, screen]);
-  const guideStep = soloGame.campaign?.tutorialEnabled && !soloGame.campaign.guideSkipped ? soloGame.campaign.guideStep : null;
-  const reviewReady = !connection && tutorialReviewReady(soloGame, player);
-  const hasAdvanced = elapsedTicks(soloGame) > 0;
+  }, [achievements, screen]);
+  const guideStep = game.campaign?.tutorialEnabled && !game.campaign.guideSkipped ? game.campaign.guideStep : null;
+  const reviewReady = tutorialReviewReady(game, player);
+  const hasAdvanced = elapsedTicks(game) > 0;
   useEffect(() => {
-    if (!connection && screen === "play" && guideStep === 0 && !running && hasAdvanced)
+    if (screen === "play" && guideStep === 0 && !running && hasAdvanced)
       setGame((state) => completeGuideStep(state, 0));
-  }, [connection, screen, guideStep, running, hasAdvanced]);
+  }, [screen, guideStep, running, hasAdvanced]);
   useEffect(() => {
     if (screen === "play" && reviewReady) setUntil(null);
   }, [screen, reviewReady]);
-  const populationDay = soloGame.lastPopulation?.day ?? 0;
+  const populationDay = game.lastPopulation?.day ?? 0;
   useEffect(() => {
-    if (connection || !soloGame.playerCountryId || populationDay <= savedMonth.current) return;
+    if (!game.playerCountryId || populationDay <= savedMonth.current) return;
     savedMonth.current = populationDay;
-    const slot = autoSaveSlot(getGameDate(baseScenario, { ...soloGame, elapsedDays: populationDay }));
-    void saveGame(baseScenario, soloGame, slot, true).then(
+    const slot = autoSaveSlot(getGameDate(baseScenario, { ...game, elapsedDays: populationDay }));
+    void saveGame(baseScenario, game, slot, true).then(
       (summary) => setSaves((entries) => [summary, ...(entries ?? []).filter((entry) => entry.slot !== slot)]),
       (error: unknown) => setNotice("自动存档失败 · " + String(error)),
     );
-  }, [connection, populationDay, baseScenario, soloGame]);
+  }, [populationDay, baseScenario, game]);
 
   async function slot(action: "save" | "load" | "recent") {
     setBusy(true);
@@ -364,34 +317,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
           <button type="button" className="brand" onClick={(event) => clickLogo(event.timeStamp)}>
             <span className="seal" aria-hidden="true">万</span>万国史诗
           </button>
-          {(connection || player) && <div className={connection ? "time-controls online-time-controls" : "time-controls"}>
-            {connection ? (
-              <>
-                <span className="paused online-status" role="status">{view?.error ? "同步中断" : !onlinePlaying ? "联机房间" : !view.room.hostOnline ? "房主离线" : running ? "推进中" : "已暂停"}</span>
-                {onlinePlaying && <time dateTime={dateISO}>{dateFormat.format(date)}</time>}
-                {canDrive && (
-                  <>
-                    <select
-                      aria-label="联机推进速度"
-                      disabled={online.busy || finished}
-                      value={view.room.speed || onlineSpeed}
-                      onChange={(event) => {
-                        const speed = Number(event.target.value) as Speed;
-                        setOnlineSpeed(speed);
-                        if (running) void online.act(() => connection.setSpeed(speed));
-                      }}
-                    >
-                      <option value={4000}>4 秒／天</option>
-                      <option value={2000}>2 秒／天</option>
-                      <option value={1000}>1 秒／天</option>
-                    </select>
-                    <button className="advance" disabled={online.busy || finished} onClick={() => {
-                      void online.act(() => connection.setSpeed(running ? 0 : onlineSpeed));
-                    }}>{running ? "暂停" : "继续"}</button>
-                  </>
-                )}
-              </>
-            ) : <>
+          {player && <div className="time-controls">
             <span className="paused">{running ? "推进中" : "已暂停"}</span>
             <time dateTime={dateISO + "T" + periods[game.tickInDay]}>{dateFormat.format(date)} {periods[game.tickInDay]}</time>
             <select aria-label="单机推进速度" value={speed} disabled={finished}
@@ -422,7 +348,6 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
             >
               {running ? "暂停" : "继续"}
             </button>
-            </>}
           </div>}
           <div className="header-menus">
             {choosingSide && <button className="menu-entry" aria-haspopup="dialog" onClick={() => openGovernment("military")}>
@@ -431,16 +356,15 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
             {constitutionalWarning && <button className="menu-entry" aria-haspopup="dialog" onClick={() => openGovernment("politics")}>
               政体冲突预警
             </button>}
-            <button className="menu-entry" aria-haspopup="dialog" onClick={() => roomDialog.current!.showModal()}>联机</button>
           </div>
         </div>
       </header>
       <main className="map-workspace">
-        <StateMap scenario={baseScenario} geometry={geometry} game={connection || player ? game : opening}
-          owners={connection || player ? mapOwners : opening.ownerByStateId}
+        <StateMap scenario={baseScenario} geometry={geometry} game={player ? game : opening}
+          owners={player ? mapOwners : opening.ownerByStateId}
           cells={layerCells}
           selectedId={player ? selected : null} preview={picker ? choice : null} onSelect={setSelected} />
-        {player && (!connection || onlinePlaying) && <>
+        {player && <>
           <TreasuryStatus game={game} countryId={player} onInspect={() => markGuide(1)} />
           <MapGovernmentMenu open={openGovernment} />
         </>}
@@ -459,17 +383,17 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
             </div>
           </details>}
         </div>}
-        {!connection && screen === "menu" && <StartMenu startYear={startYear} saveCount={saves?.length ?? null} busy={busy}
-          hasCurrent={soloGame.playerCountryId !== null} newGame={(tutorial) => {
+        {screen === "menu" && <StartMenu startYear={startYear} saveCount={saves?.length ?? null} busy={busy}
+          hasCurrent={game.playerCountryId !== null} newGame={(tutorial) => {
             if (tutorial) launch(true);
             else { setNotice(""); void interfaceCue(); setScreen("modes"); }
           }} resume={() => void slot("recent")}
           gallery={() => { void interfaceCue(); setGalleryOpen(true); }} returnToGame={() => setScreen("play")} notice={notice}
           preferences={preferences} updatePreferences={updatePreferences} previewSound={() => void interfaceCue()} />}
-        {!connection && screen === "modes" && <ModeSelection busy={busy} scenarioName={baseScenario.name}
+        {screen === "modes" && <ModeSelection busy={busy} scenarioName={baseScenario.name}
           roleplay={() => { void interfaceCue(); setScreen("roleplay"); }}
           scenario={() => launch(false)} back={() => setScreen("menu")} />}
-        {!connection && screen === "roleplay" && <RoleplayIntro back={() => setScreen("modes")} />}
+        {screen === "roleplay" && <RoleplayIntro back={() => setScreen("modes")} />}
         {picker && <aside className="country-picker">
           <h1>{screen === "tutorial" ? "新手模式" : "剧本模式"} · 选择国家</h1>
           {screen === "tutorial" && <p className="country-tip">推荐从瑞士开始。</p>}
@@ -497,24 +421,23 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
             <button className="menu-button" onClick={() => setScreen("menu")}>返回主菜单</button>
           </footer>
         </aside>}
-        {player && (!connection || onlinePlaying) && selected && <button className="site-chip" onClick={() => {
+        {player && selected && <button className="site-chip" onClick={() => {
           if (owner === player) markGuide(2);
           openGovernment("economy");
         }}>{atlas[selected].name} · {owner ? countryNames[owner] : unownedLabels[selectedTerritory!]}
           {actualController && `（${countryNames[actualController]}控制）`} ›
           {layerCells && <small>{layerCells[selected].text}</small>}
         </button>}
-        {!connection && screen === "play" && game.campaign?.tutorialEnabled
+        {screen === "play" && game.campaign?.tutorialEnabled
           && !finished && <TutorialGuide campaign={game.campaign} reviewReady={reviewReady} skip={() => setGame((state) => ({
             ...state, campaign: { ...state.campaign!, guideSkipped: true },
           }))} />}
       </main>
       {galleryOpen && <EndingsGallery scenario={baseScenario} close={() => setGalleryOpen(false)} />}
-      {developerOpen && !connection && <DeveloperPanel maxTickRate={maxTickRate}
+      {developerOpen && <DeveloperPanel maxTickRate={maxTickRate}
         settings={player && !finished ? game.settings : null}
         setMaxTickRate={setMaxTickRate} setTuning={(tuning) => send({ type: "setRuleTuning", tuning })}
         onClose={() => setDeveloperOpen(false)} />}
-      <RoomDialog scenario={baseScenario} online={online} dialog={roomDialog} />
       <dialog className="government" ref={menu} aria-label="政务菜单" data-expanded={drawerExpanded} onClose={() => {
         setGovernmentOpen(false);
         setDrawerExpanded(false);
@@ -524,7 +447,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
         <header className="menu-tabs">
           {governmentEntries.map(([entry, title]) => <button key={entry} aria-pressed={tab === entry}
             onClick={() => openGovernment(entry)}>{title}</button>)}
-          {!connection && <div className="slot-actions" role="group" aria-label="本地存档">
+          <div className="slot-actions" role="group" aria-label="本地存档">
             <select aria-label="存档槽" value={activeSlot} disabled={locked || saves === null}
               onChange={(event) => setActiveSlot(saveSlotSchema.parse(event.target.value))}>
               <optgroup label="手动档">{saveSlotOptions(manualSaveSlots, "手动档")}</optgroup>
@@ -534,11 +457,11 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
               onClick={() => void slot("save")}>存档</button>
             <button disabled={locked || !saves?.some((entry) => entry.slot === activeSlot)} onClick={() => void slot("load")}>读档</button>
             <button disabled={locked || !saves?.length} onClick={() => void slot("recent")}>最近有效档</button>
-          </div>}
+          </div>
           <button className="close-menu" aria-label="关闭菜单" onClick={() => menu.current!.close()}>×</button>
         </header>
         <div className="menu-body" key={tab}>
-        <p role="status" className="save-notice">{online.error || notice}</p>
+        <p role="status" className="save-notice">{notice}</p>
         {choosingSide && civilWar && (
           <section className="panel control-block" aria-label="选择内战阵营">
             <h3>政体内战 · 反对派要求实施{civilWar.demand}</h3>
@@ -560,7 +483,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
         {game.lastCivilWar?.countryId === seat && <p className="save-notice">
           上次内战由{game.lastCivilWar.winner === "government" ? "政府" : "反对派"}赢得，双方辖区已统一。
         </p>}
-        {!connection && player && <div className="difficulty-control">
+        {player && <div className="difficulty-control">
           <label>游戏难度
             <select aria-label="游戏难度" value={game.settings.difficulty} disabled={locked || finished}
               onChange={(event) => send({ type: "setDifficulty", difficulty: difficultySchema.parse(event.target.value) })}>
@@ -609,7 +532,7 @@ export function App({ scenario: baseScenario, geometry, initialSaves, initialSav
             </div>
           </section>
         )}
-          {player && report && (!connection || onlinePlaying) ? <>
+          {player && report ? <>
             {tab === "country" && <section className="panel">
               <header className="panel-header"><h2>{countryNames[player]}</h2></header>
               <dl className="control-block country-overview">

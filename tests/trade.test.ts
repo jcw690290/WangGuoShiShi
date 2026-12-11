@@ -5,7 +5,6 @@ import { planWar } from "../src/game/diplomacy.ts";
 import { advanceDay, createGame, dispatch } from "../src/game/engine.ts";
 import { byGood, industries } from "../src/game/industry.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
-import { applyPlayerCommand, decodeSnapshot, encodeSnapshot } from "../src/online/protocol.ts";
 import { borderScenario, scenario as world } from "../src/scenario/scenario.ts";
 import { effectiveConvoyCapacity } from "../src/game/fleet.ts";
 import { seaVoyageCargoCost } from "../src/game/transport.ts";
@@ -32,11 +31,10 @@ const start = () => {
   return state;
 };
 
-test("陆路贸易按实际发货结算供需、实收关税、运费、投资与利润", async () => {
+test("陆路贸易按实际发货结算供需、实收关税、运费、投资与利润", () => {
   const initial = start();
-  assert.throws(() => applyPlayerCommand(scenario, initial, qing, order), /只能操作自己控制的国家/);
   assert.throws(() => dispatch(scenario, initial, { ...order, from: "Annam" }), /不同关税市场/);
-  const routed = applyPlayerCommand(scenario, initial, vietnam, order);
+  const routed = dispatch(scenario, initial, order);
   assert.throws(() => dispatch(scenario, routed, order), /线路已存在/);
   assert.strictEqual(routed.countryEconomies, initial.countryEconomies);
   const before = projectEconomy(initial);
@@ -69,7 +67,7 @@ test("陆路贸易按实际发货结算供需、实收关税、运费、投资�
   const budget = week.lastEconomy!.countries[vietnam];
   assert.equal(week.countryEconomies[vietnam].treasury - initial.countryEconomies[vietnam].treasury,
     budget.tax + budget.publicIndustryIncome! - budget.upkeep);
-  assert.deepEqual(await decodeSnapshot(scenario, await encodeSnapshot(scenario, week)), week);
+  assert.deepEqual(parseSave(scenario, { version: saveVersion, scenarioId: scenario.id, state: week }), week);
   const priceAfterImports = projectEconomy(week).countries[vietnam].market.grain.targetPrice!;
   const noExpectedImports = { ...week, lastEconomy: { ...week.lastEconomy!, trade: [] } };
   assert.ok(priceAfterImports < projectEconomy(noExpectedImports).countries[vietnam].market.grain.targetPrice!);
@@ -131,7 +129,7 @@ test("世界开局俄罗斯可在奥卢通过陆路获得诺尔兰剩余的布�
   assert.ok(settled.campaign!.achievements!.records.some((record) => record.id === "trade"));
 });
 
-test("沿海州能按海运结算，旧陆路档继续可读，跨图边界按短航程计算", async () => {
+test("沿海州能按海运结算，旧陆路档继续可读，跨图边界按短航程计算", () => {
   const countryId = "country_09";
   const command = { type: "openTradeRoute", countryId, from: "Norrland", to: "Oulu", good: "cloth", limit: 500 } as const;
   const initial = dispatch(world, createGame(world), { type: "selectCountry", countryId });
@@ -141,7 +139,7 @@ test("沿海州能按海运结算，旧陆路档继续可读，跨图边界按�
   delete old.tradeRoutes[0].mode;
   delete old.tradeRoutes[0].cargoCost;
   assert.deepEqual(parseSave(world, { version: saveVersion, scenarioId: world.id, state: old }), land);
-  const sea = applyPlayerCommand(world, initial, countryId, { ...command, mode: "sea" });
+  const sea = dispatch(world, initial, { ...command, mode: "sea" });
   const settled = dispatch(world, sea, { type: "advanceWeek" });
   const [shipment] = settled.lastEconomy!.trade!;
   assert.equal(shipment.mode, "sea");
@@ -150,7 +148,7 @@ test("沿海州能按海运结算，旧陆路档继续可读，跨图边界按�
   assert.ok(shipment.seaCargo && shipment.seaCargo.required >= shipment.seaCargo.delivered);
   assert.equal(measureCampaign(world, settled, countryId, undefined, true).SEA,
     shipment.seaCargo.delivered / shipment.seaCargo.required);
-  assert.deepEqual(await decodeSnapshot(world, await encodeSnapshot(world, settled)), settled);
+  assert.deepEqual(parseSave(world, { version: saveVersion, scenarioId: world.id, state: settled }), settled);
   assert.equal(seaVoyageCargoCost([5, 70], [1195, 70]), 1);
   assert.ok(seaVoyageCargoCost([25, 50], [625, 400]) > 1);
 });
