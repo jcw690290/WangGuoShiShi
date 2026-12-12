@@ -72,6 +72,8 @@ test("周结用实际副食品和煤满足基本需求，与可选消费、工�
     capacity: { ...sites[stateId].capacity, ...levels } };
   const map = { ...scenario, states: sites };
   const game = dispatch(map, createGame(map), { type: "selectCountry", countryId });
+  // Start the paper mill with a coal restock order so it competes with household fuel demand.
+  game.stateEconomies[stateId].industrial!.stocks.coal = 0;
   game.stateEconomies[stateId].discretionaryBudget = 120_000;
   const settled = dispatch(map, game, { type: "advanceWeek" });
   const site = settled.lastEconomy!.states[stateId];

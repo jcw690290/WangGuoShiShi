@@ -5,10 +5,9 @@ import { createGame, dispatch } from "../src/game/engine.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
 import { advanceUnrest, emptyStability, unrestEffects } from "../src/game/unrest.ts";
 import { DAY_MS } from "../src/game/time.ts";
-import { applyPlayerCommand } from "../src/online/protocol.ts";
 import { borderScenario as scenario } from "../src/scenario/scenario.ts";
 
-const qing = "country_01", vietnam = "country_26", site = "Yunnan";
+const qing = "country_01", site = "Yunnan";
 
 test("缺粮和不满在月结触发地方停工，影响下次产出并计入战役动乱", () => {
   const campaign = { id: "adfd5df1-f02e-46f4-bb93-0c8f1fb6b5ae", endYear: 1936, tutorialEnabled: false };
@@ -33,7 +32,6 @@ test("缺粮和不满在月结触发地方停工，影响下次产出并计入�
   assert.ok(Math.abs(incident.campaign!.outcome!.metrics.TUR! - weighted) < 1e-9);
 
   const order = { type: "negotiateLocalUnrest", countryId: qing, stateId: site } as const;
-  assert.throws(() => applyPlayerCommand(scenario, incident, vietnam, order), /只能操作自己控制的国家/);
   const agreed = dispatch(scenario, incident, order);
   assert.ok(projectEconomy(agreed).countries[qing].tax < projectEconomy(incident).countries[qing].tax);
   assert.throws(() => dispatch(scenario, agreed, order), /没有可协商/);

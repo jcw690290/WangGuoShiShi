@@ -26,8 +26,8 @@ export function DeveloperPanel({ maxTickRate, settings, setMaxTickRate, setTunin
   }, []);
   const tuning = settings ? ruleTuning(settings) : null;
 
-  return <dialog className="online-dialog developer-dialog" ref={dialog} onClose={onClose} aria-labelledby="developer-title">
-    <header className="room-heading">
+  return <dialog className="game-dialog developer-dialog" ref={dialog} onClose={onClose} aria-labelledby="developer-title">
+    <header>
       <h2 id="developer-title">开发者面板</h2>
       <button type="button" className="close-menu" aria-label="关闭开发者面板" onClick={() => dialog.current!.close()}>×</button>
     </header>

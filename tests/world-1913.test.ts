@@ -6,7 +6,6 @@ import { scenario } from "../src/scenario/world-1913.ts";
 import { atlas, borderScenario, scenario as legacyScenario } from "../src/scenario/scenario.ts";
 import { createGame, dispatch, getGameDate, isScenarioFinished, campaignEndDate } from "../src/game/engine.ts";
 import { parseSave, saveVersion } from "../src/game/storage.ts";
-import { encodeSnapshot, decodeSnapshot } from "../src/online/protocol.ts";
 import { countryColor, countryLabels } from "../src/map/cartography.ts";
 import { parseGeometry } from "../src/map/geometry.ts";
 import { countryDisplayName } from "../src/game/constitution.ts";
@@ -90,16 +89,13 @@ test("1913-01-01 暂停开局，可按日周推进且默认终局未过期", () 
     createGame(scenario, 1913, "standard", { id: campaignId, endYear, tutorialEnabled: false }), /终局年份/);
 });
 
-test("1913 存读档与联机快照可续算，拒绝把1820或清越旧档解释成1913", async () => {
+test("1913 存读档可续算，拒绝把1820或清越旧档解释成1913", () => {
   const game = dispatch(scenario, createGame(scenario), { type: "selectCountry", countryId: "country_57" });
   const week = dispatch(scenario, game, { type: "advanceWeek" });
   const loaded = parseSave(scenario, { version: saveVersion, scenarioId: scenario.id, state: week });
   assert.deepEqual(loaded, week);
   assert.deepEqual(dispatch(scenario, loaded, { type: "advanceDay" }), dispatch(scenario, week, { type: "advanceDay" }));
-  assert.deepEqual(await decodeSnapshot(scenario, await encodeSnapshot(scenario, week)), week);
   const old = dispatch(legacyScenario, createGame(legacyScenario), { type: "selectCountry", countryId: "country_01" });
   assert.throws(() => parseSave(scenario, { version: saveVersion, scenarioId: legacyScenario.id, state: old }));
   assert.throws(() => parseSave(scenario, { version: 4, scenarioId: borderScenario.id, state: {} }));
-  const legacySnapshot = await encodeSnapshot(legacyScenario, old);
-  await assert.rejects(() => decodeSnapshot(scenario, legacySnapshot));
 });

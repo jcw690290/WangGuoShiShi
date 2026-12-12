@@ -233,6 +233,15 @@ test("准备粮食和野战后勤后推进到和约门槛，移交州并结束�
   });
   for (let i = 0; i < 7 && g.countryEconomies[a].queue.length; i++) g = week(g);
   assert.equal(g.stateEconomies.Yunnan.buildings.grain, 43);
+  // One draft center keeps the levy within this front's food and transport budget.
+  g.societies.Guangxi.conscription = 0;
+  g.societies.Yunnan.conscription = 1;
+
+  for (const id of ["Yunnan", "Guangxi"]) {
+    const local = g.stateEconomies[id];
+    // Stock twelve weeks of tools for the grain farms before declaring war.
+    local.industrial!.stocks.tools += 12 * local.buildings.grain;
+  }
   g.nations[a].knowledge["野战后勤"] = 100;
   g = demand(g);
   for (let i = 0; i < 4; i++) g = week(g);
@@ -264,6 +273,8 @@ test("准备粮食和野战后勤后推进到和约门槛，移交州并结束�
   assert.equal(signed.occupation, undefined);
   assert.equal(signed.ownerByStateId.Tonkin, a);
   assert.equal(signed.lastEconomy, null);
+  assert.ok(g.lastEconomy!.countries[a].military.conscripts > 0);
+  assert.equal(week(signed).lastEconomy!.countries[a].military.conscripts, 0);
   assert.deepEqual(week(load(signed)), week(signed));
 });
 

@@ -91,8 +91,8 @@ export function EndingsGallery({ scenario, close }: { scenario: Scenario; close:
     );
     return () => { cancelled = true; };
   }, []);
-  return <dialog className="online-dialog ending-gallery" ref={dialog} onClose={close} aria-labelledby="gallery-title">
-    <header className="room-heading">
+  return <dialog className="game-dialog ending-gallery" ref={dialog} onClose={close} aria-labelledby="gallery-title">
+    <header>
       <h2 id="gallery-title">结局与成就</h2>
       <button className="close-menu" aria-label="关闭结局与成就" onClick={() => dialog.current!.close()}>×</button>
     </header>

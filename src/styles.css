@@ -751,7 +751,7 @@ input:not([type="checkbox"]) {
 .menu-tabs button { min-width: 44px; min-height: 44px; padding-inline: 8px; }
 .slot-actions { display: flex; order: 1; flex: 1 0 100%; flex-wrap: wrap; gap: 6px; }
 .slot-actions select { min-width: 0; max-width: 100%; }
-.menu-tabs .close-menu, .online-dialog .close-menu { font-size: 18px; }
+.menu-tabs .close-menu, .game-dialog .close-menu { font-size: 18px; }
 .menu-tabs > .close-menu { margin-inline-start: auto; }
 .menu-body { min-height: 0; padding: 12px; overflow: auto; overscroll-behavior: contain; }
 .menu-body .economy { margin-top: 0; }
@@ -803,7 +803,7 @@ input:not([type="checkbox"]) {
 }
 
 .header-menus { display: flex; gap: 6px; }
-.online-dialog {
+.game-dialog {
   width: min(440px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
@@ -814,24 +814,17 @@ input:not([type="checkbox"]) {
   color: #272c26;
   box-shadow: 0 12px 36px #100e0c66;
 }
-.online-dialog::backdrop { background: #17190ebb; }
-.online-dialog > header, .room-invite, .room-members li {
+.game-dialog::backdrop { background: #17190ebb; }
+.game-dialog > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin-bottom: 14px;
 }
-.online-dialog > header { margin-bottom: 14px; }
-.room-invite { flex-wrap: wrap; }
-.online-dialog h2, .room-invite p { margin: 0; }
-.online-dialog > button { margin: 8px 6px 0 0; }
-.online-dialog p { line-height: 1.5; }
-.room-join, .room-country { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
-.room-join input, .room-country select { flex: 1; min-width: 9ch; }
-.room-members { padding: 0; border-top: 1px solid #b7a78a; list-style-type: none; }
-.room-members li { padding: 8px 0; border-bottom: 1px solid #b7a78a; }
-.room-members span { font-size: 0.85em; }
-.room-error { color: #8b3024; }
+.game-dialog h2 { margin: 0; }
+.game-dialog > button { margin: 8px 6px 0 0; }
+.game-dialog p { line-height: 1.5; }
 .launcher {
   position: absolute;
   top: 50%;
@@ -931,6 +924,4 @@ input:not([type="checkbox"]) {
   .site-chip { max-width: calc(100% - 11rem); }
   .map-layers select, .map-legend > summary, .site-chip { min-height: 48px; }
   .header-menus { grid-column: 2; grid-row: 1; }
-  .online-time-controls { flex-wrap: wrap; }
-  .online-time-controls .online-status { display: inline; }
 }

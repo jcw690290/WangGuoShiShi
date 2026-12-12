@@ -22,7 +22,7 @@ const start = (map = scenario) => dispatch(map, createGame(map, 1820, "standard"
 test("行政岗位采购真实物资，必要支出只记账一次，治理覆盖可存读", () => {
   const initial = start();
   const before = structuredClone(initial);
-  const forecast = projectEconomy(initial);
+  const forecast = projectEconomy(initial, undefined, scenario);
   assert.deepEqual(initial, before);
   const office = forecast.states[stateId].office!;
   assert.equal(office.need, officeNeed(base.population, initial.societies[stateId], "standard", initial.nations[countryId].laws));
