@@ -125,10 +125,14 @@ impl Session {
     ) -> Result<Value> {
         let entry = self.all.get_mut(id).unwrap();
         let start = self.pending.len();
+        let next_before = self.next;
+        let notes_before = self.notes.len();
+        let stream = self.random.streams.get_mut(id).unwrap();
+        let stream_before = *stream;
         let mut ctx = Frame {
             meta: &entry.meta,
             profile: &self.profile,
-            stream: self.random.streams.get_mut(id).unwrap(),
+            stream,
             pending: &mut self.pending,
             next: &mut self.next,
             step,
@@ -151,7 +155,14 @@ impl Session {
         .unwrap_or_else(|_| Err(Failure::Fault("module panic".into())));
         match result {
             Ok(v) => Ok(v),
-            Err(Failure::Rejected(r)) => Err(self.diagnostic(id, op, step, "Rejected", r)),
+            Err(Failure::Rejected(r)) => {
+                // Roll back kernel-owned effects only. Modules must not mutate on rejection.
+                self.pending.truncate(start);
+                self.next = next_before;
+                *stream = stream_before;
+                self.notes.truncate(notes_before);
+                Err(self.diagnostic(id, op, step, "Rejected", r))
+            }
             Err(Failure::Fault(r)) => Err(self.fail(id, op, step, r)),
         }
     }

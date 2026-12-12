@@ -49,7 +49,7 @@ Android 需要 JDK、Android SDK、NDK 和对应 Rust 目标。配置 JAVA_HOME�
 - Session::create 在初始化前校验清单、依赖图、订阅和更新名单。已启动实例依赖优先，销毁逆序 stop。新会话通过 Profile 固定配置。单个可变借用串行执行，Tauri 命令在异步运行时通过同一个 FIFO 互斥锁进入，保存与候选替换也持锁。前端等待结果，超时后不要自动重发。
 - create_session 接收 observer 布尔值，list_modules 返回可用清单与当前会话。dispatch、query 接收 message 参数。示例为 `{"module_id":"fixture.counter","name":"add","schema":1,"payload":{"amount":7}}`。amount 使用 i32，value 和 summary 查询使用空对象。结果为 Applied、Rejected 或 Fault 单键对象。错误包含 code、module_id、operation、completed_step、attempted_step、reason。IPC 步数和事件序号均用十进制字符串。step 接收 1 到 1024 的 count，每步独立提交。save_session、load_session、close_session 无参数。
 - 发布只写入下一批。每步先按序号取出完整旧队列，订阅者按 ID 升序执行，然后按 update_order 更新。回调看到正在执行的步号。默认队列上限 256，单条输入或事件 payload 的紧凑 JSON 不超过 4096 字节，每步最多 1024 个工作单位，每条事件、每次订阅回调和每次更新各算一个。回调中超限或执行失败进入 Faulted。故障保留诊断，阻止继续操作和有效保存。可关闭重建或读取已有有效文件。
-- 模块须先校验再修改。Rejected 无副作用依赖受信任模块遵约，内核不做任意回滚。不能抢占卡死的模块，也不保证从进程终止、内存耗尽或 abort 恢复。测试配置仅在 lab 中主动开启 test_fault。观察记录随测试增长，适合短会话。
+- 模块须先校验再修改。Rejected 丢弃本次命令新增的事件和诊断备注，并恢复下一事件序号及模块的随机流；已有待投递事件不变。模块私有状态和外部操作不回滚。发布错误或事件校验失败仍是 Fault。不能抢占卡死的模块，也不保证从进程终止、内存耗尽或 abort 恢复。测试配置仅在 lab 中主动开启 test_fault。观察记录随测试增长，适合短会话。
 - 随机协议 fnv1a64-splitmix64 v1 使用 64 位 FNV 偏移量异或 seed，按 ID 的 UTF-8 字节执行 FNV-1a，得到各模块独立 SplitMix64 状态。算法直接实现，固定向量见 context.rs。查询与诊断均无随机入口。尚未证明跨架构一致性。
 - 格式 1 的 JSON 快照记录 Profile、版本、已完成步、模块状态、随机状态、待投递事件和下一序号。恢复要求模块版本与状态版本严格匹配。候选会话用保存的流和队列整体替换初始化结果，失败时保留当前会话。校验覆盖结构与协议引用，不提供防篡改认证。宿主在应用数据目录 org.wgss.kernellab 下同目录临时写入、同步并替换；文件操作失败单独返回。无自动检查点。
 

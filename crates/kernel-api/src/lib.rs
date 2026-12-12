@@ -99,7 +99,9 @@ pub trait Module: Send {
     fn manifest(&self) -> Manifest;
     fn init(&mut self, config: &Value, ctx: &mut dyn Context) -> Result<(), String>;
     fn stop(&mut self) {}
-    /// Validate before any mutation. Rejection must be side-effect free.
+    /// Validate before mutating module state or performing external side effects.
+    /// On rejection, the kernel discards this call's events, RNG draws, and notes.
+    /// Publishing errors and invalid events are still faults.
     fn command(&mut self, _msg: &Message, _ctx: &mut dyn Context) -> Call {
         Err(Failure::Fault("missing command handler".into()))
     }

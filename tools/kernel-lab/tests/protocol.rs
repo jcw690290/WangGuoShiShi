@@ -120,6 +120,18 @@ impl Module for Probe {
         }
         Ok(())
     }
+    fn command(&mut self, msg: &Message, c: &mut dyn Context) -> Call {
+        match msg.name.as_str() {
+            "reject_after_publish" => {
+                c.random();
+                c.publish("ping", 1, json!({})).map_err(Failure::Fault)?;
+                c.note("discard this note".into());
+                Err(Failure::Rejected("probe rejection".into()))
+            }
+            "draw" => Ok(json!(c.random())),
+            _ => Err(Failure::Fault("unexpected probe command".into())),
+        }
+    }
     fn validate_event(&self, _: &Message) -> Result<(), String> {
         Ok(())
     }
@@ -192,6 +204,44 @@ fn lifecycle_and_stable_subscribers() {
     );
     let mut restored = Session::restore(snap.clone(), probes(a, b, &log, false)).unwrap();
     assert_eq!(restored.snapshot().unwrap(), snap);
+}
+#[test]
+fn rejection_preserves_pending_events_sequence_and_randomness() {
+    let (p, a, mut b) = pair();
+    b.commands = &[("reject_after_publish", 1), ("draw", 1)];
+    let tail = Log::default();
+    let control_log = Log::default();
+    let mut rejected =
+        Session::create(p.clone(), probes(a.clone(), b.clone(), &tail, false)).unwrap();
+    let mut control =
+        Session::create(p, probes(a.clone(), b.clone(), &control_log, false)).unwrap();
+    let before = rejected.snapshot().unwrap();
+    assert_eq!(before.pending_events.len(), 1);
+    assert_eq!(before.pending_events[0].seq, 1);
+    assert_eq!(before.next_event_seq, 2);
+    assert_eq!(control.snapshot().unwrap(), before);
+
+    assert!(matches!(
+        rejected.dispatch(message("b", "reject_after_publish", json!({}))),
+        Outcome::Rejected(d) if d.reason == "probe rejection"
+    ));
+    let after = rejected.snapshot().unwrap();
+    assert_eq!(after, before);
+    assert!(rejected.notes().is_empty());
+
+    let restored_log = Log::default();
+    let mut restored = Session::restore(after, probes(a, b, &restored_log, false)).unwrap();
+    restored_log.lock().unwrap().clear();
+    for session in [&mut rejected, &mut restored, &mut control] {
+        session.step().unwrap();
+    }
+    assert_eq!(*restored_log.lock().unwrap(), ["a@1", "b@1", "a", "b"]);
+    let draw = message("b", "draw", json!({}));
+    let expected = control.dispatch(draw.clone());
+    assert!(matches!(expected, Outcome::Applied(_)));
+    assert_eq!(restored.dispatch(draw.clone()), expected);
+    assert_eq!(rejected.dispatch(draw), expected);
+    assert_eq!(restored.snapshot().unwrap(), control.snapshot().unwrap());
 }
 #[test]
 fn assembly_errors() {
