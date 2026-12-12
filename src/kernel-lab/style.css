@@ -1,0 +1,21 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #163833; background: #f3f4ee; font: 15px/1.55 system-ui,sans-serif }
+main { max-width: 900px; margin: auto; padding: clamp(14px,4vw,36px) }
+header,fieldset { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+header { justify-content:space-between }
+small { color:#49695f; letter-spacing:.08em }
+h1,h2,p { margin: 4px 0 10px }
+h2 { font-size:17px }
+section { margin-top:16px; padding:18px; background:white; border:1px solid #dbe0d9; border-radius:12px }
+fieldset { margin:14px 0 0; padding:0; border:0; min-width:0 }
+button,input[type=number] { font:inherit; padding:8px 14px; border:1px solid #155747; border-radius:6px }
+input[type=number] { width:105px }
+button { cursor:pointer; color:white; background:#155747 }
+button:hover { background:#0b4035 }
+button:disabled { opacity:.48; cursor:default }
+summary { cursor:pointer; padding:4px 0; overflow-wrap:anywhere }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:12px }
+article { background:#f3f6f2; padding:14px; border-radius:6px; min-width:0 }
+b { display:block; font-size:32px }
+pre { overflow-wrap:anywhere; white-space:pre-wrap; max-height:260px; overflow:auto; margin:6px 0 }
+[role=alert] { color:#a33216 }

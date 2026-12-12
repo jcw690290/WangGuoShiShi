@@ -1,0 +1,11 @@
+[package]
+name = "wgss-kernel-lab"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde_json.workspace = true
+wgss-kernel-api.workspace = true
+wgss-kernel.workspace = true
+wgss-fixture-counter.workspace = true
+wgss-fixture-observer.workspace = true
