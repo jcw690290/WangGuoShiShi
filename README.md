@@ -1,6 +1,3 @@
-# WangGuoShiShi
-Ni Hao Wang Hong Yu
-Ke Bi Lai Xi
 
 ## 王国史诗 · 1913 世界剧本
 
