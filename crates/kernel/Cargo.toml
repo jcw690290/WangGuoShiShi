@@ -1,0 +1,8 @@
+[package]
+name = "wgss-kernel"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde_json.workspace = true
+wgss-kernel-api.workspace = true

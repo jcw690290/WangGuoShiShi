@@ -2,3 +2,8 @@ node_modules/
 dist/
 .env.local
 .env.*.local
+
+/target/
+/src-tauri/target/
+/src-tauri/gen/
+/dist-lab/

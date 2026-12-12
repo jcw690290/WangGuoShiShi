@@ -1,0 +1,23 @@
+[package]
+name = "wgss-host"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "wgss_host_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.0", features = [] }
+serde_json = "1"
+tempfile = "3"
+wgss-kernel-api = { path = "../crates/kernel-api" }
+wgss-kernel = { path = "../crates/kernel" }
+wgss-kernel-lab = { path = "../tools/kernel-lab" }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
