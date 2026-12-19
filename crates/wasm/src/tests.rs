@@ -101,7 +101,7 @@ fn traps_pointers_memory_and_fuel() {
         BASE.replace("i32.const 1024", "i32.const -1"),
         BASE.replace("i32.const 1024", "i32.const 0"),
         BASE.replace("i32.const 128", "i32.const -1"),
-        BASE.replace("i32.const 1)\n)", "i32.const 524289)\n)"),
+        BASE.replace("i32.const 1)\n)", "i32.const 1572865)\n)"),
         body("i32.const 2 memory.grow drop"),
         body("unreachable"),
         body("i32.const 7 return"),
@@ -163,7 +163,7 @@ fn fixed(reply: Value) -> adapter::Guest {
         .map(|b| format!("\\{b:02x}"))
         .collect::<String>();
     let code = BASE
-        .replace("1 2)", "3 3)")
+        .replace("1 2)", "18 18)")
         .replace("i32.const 1024", "i32.const 8192")
         .replace(
             "i32.const 1)\n)",
@@ -237,9 +237,22 @@ fn validation_precedes_effects_and_shares_budget() {
 }
 
 #[test]
+fn draft2_execution_limits() {
+    assert_eq!(POLICY, "wasmi-2.0.6-core32-draft2");
+    assert_eq!(MODULES, 64);
+    assert_eq!(CALLBACK, 50_000_000);
+    assert_eq!(OPERATION, 300_000_000);
+    assert_eq!(WIRE, 1_572_864);
+}
+
+#[test]
 fn state_and_result_limits() {
     let mut g = fixed(json!({"status":"applied","result":null}));
-    let large = json!(vec!["a".repeat(15000); 8]);
+    // 64 strings, two quotes each, 63 commas and two brackets.
+    let mut chunks = vec!["a".repeat(TEXT - 3); 64];
+    chunks[0].pop();
+    let large = json!(chunks);
+    assert_eq!(large.to_string().len(), 1024 * 1024);
     let started = std::time::Instant::now();
     for _ in 0..20 {
         g.budget
@@ -253,7 +266,9 @@ fn state_and_result_limits() {
         large.to_string().len(),
         started.elapsed()
     );
-    let too_large = json!(vec!["a".repeat(15000); 9]);
+    chunks[0].push('a');
+    let too_large = json!(chunks);
+    assert_eq!(too_large.to_string().len(), STATE + 1);
     assert!(
         g.budget
             .clone()

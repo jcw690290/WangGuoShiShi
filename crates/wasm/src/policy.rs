@@ -1,10 +1,10 @@
 //! Experimental execution policy. Bump ID when changing observable limits.
-pub const POLICY: &str = "wasmi-2.0.6-core32-draft1";
+pub const POLICY: &str = "wasmi-2.0.6-core32-draft2";
 pub const PROFILE: &str = "wgss-core32-v1";
 pub const ZIP: usize = 2_200_000;
 pub const MANIFEST: usize = 32 * 1024;
 pub const CODE: usize = 2 * 1024 * 1024;
-pub const MODULES: usize = 32;
+pub const MODULES: usize = 64;
 pub const DECLARATIONS: usize = 128;
 pub const NAME: usize = 128;
 pub const FUNCTIONS: u32 = 2048;
@@ -13,12 +13,15 @@ pub const SEGMENTS: u32 = 256;
 pub const PAGES: u64 = 128;
 pub const RECURSION: usize = 128;
 pub const STACK: usize = 512 * 1024;
-pub const CALLBACK: u64 = 20_000_000;
-pub const OPERATION: u64 = 100_000_000;
+pub const CALLBACK: u64 = 50_000_000;
+pub const OPERATION: u64 = 300_000_000;
 pub const CALLS: u32 = 256;
 pub const RNG: u32 = 64;
-pub const WIRE: usize = 512 * 1024;
-pub const STATE: usize = 128 * 1024;
+pub const STATE: usize = 1024 * 1024;
+// Reserve space for the envelope, resources, config and message alongside state.
+pub const WIRE: usize = STATE + 512 * 1024;
+pub const RESOURCE_BINDINGS: usize = 512 * 1024;
+pub const RESOURCE_INPUT: usize = 128 * 1024;
 pub const CONFIG: usize = 32 * 1024;
 pub const PAYLOAD: usize = 32 * 1024;
 pub const TEXT: usize = 16 * 1024;

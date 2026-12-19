@@ -7,7 +7,7 @@
 typedef struct {
   const char *p, *end;
 } Json;
-static char input[524288], output[524288];
+static char input[1572864], output[1572864];
 static unsigned used;
 #define EXPORT(name) __attribute__((export_name(#name)))
 __attribute__((import_module("wgss_host_v1"),

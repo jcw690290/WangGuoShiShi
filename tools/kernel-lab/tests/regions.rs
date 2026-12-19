@@ -152,7 +152,7 @@ fn shared_monthly_budget() -> Result<()> {
         expected.modules.get_mut(&id).unwrap().state["state"] = state;
     }
     let path = dir.path().join("shared.json");
-    // Negative control: attach the full opening to every active module.
+    // Under draft2 the former negative control fits: attach the full opening to every active module.
     let mut dense = expected.clone();
     dense.modules.retain(|id, _| id.starts_with("probe.active"));
     dense
@@ -167,10 +167,11 @@ fn shared_monthly_budget() -> Result<()> {
         module.state["state"]["base"] = json!([region]);
     }
     let mut full = catalog.restore(dense)?;
-    let error = full.step().unwrap_err();
-    println!("dense={error:?} usage={}", json!(full.usage()));
-    assert!(error.reason.contains("fuel") || error.reason.contains("operation limit"));
-    assert!(full.snapshot().is_err());
+    assert_eq!(full.step().unwrap(), 1);
+    println!("dense usage={}", json!(full.usage()));
+    assert!(full.usage().peak_fuel > 100_000_000);
+    assert!(full.usage().peak_fuel <= 300_000_000);
+    full.snapshot().unwrap();
     let mut live = catalog.restore(expected.clone())?;
     let mut times = Vec::new();
     let mut sizes = Vec::new();

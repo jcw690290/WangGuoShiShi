@@ -187,7 +187,7 @@ impl Catalog {
                 "resource access denied"
             );
             bytes += f.bytes.len() * r.on.len();
-            ensure!(bytes <= WIRE, "resource binding limit");
+            ensure!(bytes <= RESOURCE_BINDINGS, "resource binding limit");
             let value = json::parse(&f.bytes)?;
             for op in &r.on {
                 bound.entry(op.clone()).or_insert_with(|| json!({}))[alias] = value.clone();
@@ -203,7 +203,7 @@ impl Catalog {
                     .unwrap()
                     .extend(common.as_object().unwrap().clone());
             }
-            json::encode(&combined, STATE)?;
+            json::encode(&combined, RESOURCE_INPUT)?;
         }
         Ok(bound)
     }
